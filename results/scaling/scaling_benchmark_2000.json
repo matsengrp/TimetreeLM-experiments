@@ -1,0 +1,118 @@
+{
+  "gpu_name": "NVIDIA GeForce RTX 5050",
+  "d_model": 64,
+  "num_layers": 3,
+  "batch_size": 8,
+  "pointer_het": [
+    {
+      "n_tips": 10,
+      "seq_len": 17,
+      "isochronous": false,
+      "n_params": 167746,
+      "batch_size": 8,
+      "fwd_ms": 0.655,
+      "train_step_ms": 2.119,
+      "trees_per_sec_train": 3775.1,
+      "peak_mem_mb": 34.75,
+      "kv_sample_ms_per_tree": 4.218
+    },
+    {
+      "n_tips": 50,
+      "seq_len": 97,
+      "isochronous": false,
+      "n_params": 167746,
+      "batch_size": 8,
+      "fwd_ms": 0.674,
+      "train_step_ms": 2.185,
+      "trees_per_sec_train": 3661.9,
+      "peak_mem_mb": 45.02,
+      "kv_sample_ms_per_tree": 24.691
+    },
+    {
+      "n_tips": 200,
+      "seq_len": 397,
+      "isochronous": false,
+      "n_params": 167746,
+      "batch_size": 8,
+      "fwd_ms": 1.641,
+      "train_step_ms": 15.107,
+      "trees_per_sec_train": 529.6,
+      "peak_mem_mb": 94.25,
+      "kv_sample_ms_per_tree": 102.065
+    },
+    {
+      "n_tips": 500,
+      "seq_len": 997,
+      "isochronous": false,
+      "n_params": 167746,
+      "batch_size": 8,
+      "fwd_ms": 7.467,
+      "train_step_ms": 86.839,
+      "trees_per_sec_train": 92.1,
+      "peak_mem_mb": 323.71,
+      "kv_sample_ms_per_tree": 255.791
+    },
+    {
+      "n_tips": 1000,
+      "seq_len": 1997,
+      "isochronous": false,
+      "n_params": 167746,
+      "batch_size": 8,
+      "fwd_ms": 28.323,
+      "train_step_ms": 457.686,
+      "trees_per_sec_train": 17.5,
+      "peak_mem_mb": 1076.85,
+      "kv_sample_ms_per_tree": 1049.119
+    },
+    {
+      "n_tips": 2000,
+      "seq_len": 3997,
+      "isochronous": false,
+      "n_params": 167746,
+      "batch_size": 8,
+      "fwd_ms": 106.487,
+      "train_step_ms": 1847.647,
+      "trees_per_sec_train": 4.3,
+      "peak_mem_mb": 3858.14,
+      "kv_sample_ms_per_tree": 2454.101
+    }
+  ],
+  "cell_ref_het": [
+    {
+      "n_tips": 10,
+      "cell_seq_len": 152,
+      "n_params": 29545,
+      "train_step_ms": 2.249,
+      "peak_mem_mb": 36.67,
+      "status": "ok"
+    },
+    {
+      "n_tips": 50,
+      "cell_seq_len": 4752,
+      "n_params": 153745,
+      "train_step_ms": 177.403,
+      "peak_mem_mb": 264.97,
+      "status": "ok"
+    },
+    {
+      "n_tips": 200,
+      "cell_seq_len": 79002,
+      "status": "skipped (O(n^4) attention exceeds workstation GPU VRAM)"
+    },
+    {
+      "n_tips": 500,
+      "cell_seq_len": 497502,
+      "status": "skipped (O(n^4) attention exceeds workstation GPU VRAM)"
+    },
+    {
+      "n_tips": 1000,
+      "cell_seq_len": 1995002,
+      "status": "skipped (O(n^4) attention exceeds workstation GPU VRAM)"
+    },
+    {
+      "n_tips": 2000,
+      "cell_seq_len": 7990002,
+      "status": "skipped (O(n^4) attention exceeds workstation GPU VRAM)"
+    }
+  ]
+}

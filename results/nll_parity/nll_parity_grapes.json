@@ -1,0 +1,23 @@
+[
+  {
+    "name": "grape_bunch_30_5",
+    "max_n": 40,
+    "n_train": 8000,
+    "n_test": 2000,
+    "results": [
+      {
+        "model": "ground_truth_cond",
+        "test_nll": 12.3123
+      },
+      {
+        "model": "farmrats_pointer_d64_L3",
+        "n_params": 167746,
+        "init_test_nll": 66.3447,
+        "train_nll": 12.3739,
+        "test_nll": 12.3884,
+        "best_val_nll": 12.3884,
+        "time_s": 103.96
+      }
+    ]
+  }
+]

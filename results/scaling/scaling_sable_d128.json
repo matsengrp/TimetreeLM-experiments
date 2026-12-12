@@ -1,0 +1,81 @@
+{
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "d_model": 128,
+  "num_layers": 4,
+  "batch_size": 8,
+  "pointer_het": [
+    {
+      "n_tips": 10,
+      "seq_len": 17,
+      "isochronous": false,
+      "n_params": 861314,
+      "batch_size": 8,
+      "fwd_ms": 1.016,
+      "train_step_ms": 4.88,
+      "trees_per_sec_train": 1639.5,
+      "peak_mem_mb": 40.48,
+      "kv_sample_ms_per_tree": 20.059
+    },
+    {
+      "n_tips": 50,
+      "seq_len": 97,
+      "isochronous": false,
+      "n_params": 861314,
+      "batch_size": 8,
+      "fwd_ms": 1.103,
+      "train_step_ms": 3.691,
+      "trees_per_sec_train": 2167.6,
+      "peak_mem_mb": 64.84,
+      "kv_sample_ms_per_tree": 119.82
+    },
+    {
+      "n_tips": 200,
+      "seq_len": 397,
+      "isochronous": false,
+      "n_params": 861314,
+      "batch_size": 8,
+      "fwd_ms": 1.729,
+      "train_step_ms": 45.771,
+      "trees_per_sec_train": 174.8,
+      "peak_mem_mb": 167.03,
+      "kv_sample_ms_per_tree": 515.746
+    },
+    {
+      "n_tips": 500,
+      "seq_len": 997,
+      "isochronous": false,
+      "n_params": 861314,
+      "batch_size": 8,
+      "fwd_ms": 3.935,
+      "train_step_ms": 147.958,
+      "trees_per_sec_train": 54.1,
+      "peak_mem_mb": 496.56,
+      "kv_sample_ms_per_tree": 1294.479
+    },
+    {
+      "n_tips": 1000,
+      "seq_len": 1997,
+      "isochronous": false,
+      "n_params": 861314,
+      "batch_size": 8,
+      "fwd_ms": 12.952,
+      "train_step_ms": 647.137,
+      "trees_per_sec_train": 12.4,
+      "peak_mem_mb": 1418.09,
+      "kv_sample_ms_per_tree": 4985.905
+    },
+    {
+      "n_tips": 2000,
+      "seq_len": 3997,
+      "isochronous": false,
+      "n_params": 861314,
+      "batch_size": 8,
+      "fwd_ms": 23.932,
+      "train_step_ms": 3231.166,
+      "trees_per_sec_train": 2.5,
+      "peak_mem_mb": 4524.12,
+      "kv_sample_ms_per_tree": 10133.709
+    }
+  ],
+  "cell_ref_het": []
+}

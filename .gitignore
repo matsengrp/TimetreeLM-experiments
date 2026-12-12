@@ -1,0 +1,20 @@
+# Heavy binary artifacts, model weights, and cached datasets
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.csv
+*.tsv
+*.rds
+*.RData
+
+# Python / environment
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Local scratch
+_ignore/
+.DS_Store

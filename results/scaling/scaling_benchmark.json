@@ -1,0 +1,80 @@
+{
+  "pointer_het": [
+    {
+      "n_tips": 10,
+      "seq_len": 17,
+      "isochronous": false,
+      "n_params": 167746,
+      "batch_size": 8,
+      "fwd_ms": 0.643,
+      "train_step_ms": 2.146,
+      "trees_per_sec_train": 3728.7,
+      "peak_mem_mb": 34.75,
+      "kv_sample_ms_per_tree": 4.207
+    },
+    {
+      "n_tips": 50,
+      "seq_len": 97,
+      "isochronous": false,
+      "n_params": 167746,
+      "batch_size": 8,
+      "fwd_ms": 0.625,
+      "train_step_ms": 2.203,
+      "trees_per_sec_train": 3630.8,
+      "peak_mem_mb": 45.02,
+      "kv_sample_ms_per_tree": 24.822
+    },
+    {
+      "n_tips": 200,
+      "seq_len": 397,
+      "isochronous": false,
+      "n_params": 167746,
+      "batch_size": 8,
+      "fwd_ms": 1.638,
+      "train_step_ms": 15.085,
+      "trees_per_sec_train": 530.3,
+      "peak_mem_mb": 94.25,
+      "kv_sample_ms_per_tree": 102.57
+    },
+    {
+      "n_tips": 500,
+      "seq_len": 997,
+      "isochronous": false,
+      "n_params": 167746,
+      "batch_size": 8,
+      "fwd_ms": 7.466,
+      "train_step_ms": 87.167,
+      "trees_per_sec_train": 91.8,
+      "peak_mem_mb": 323.71,
+      "kv_sample_ms_per_tree": 258.271
+    }
+  ],
+  "cell_ref_het": [
+    {
+      "n_tips": 10,
+      "cell_seq_len": 152,
+      "n_params": 29545,
+      "train_step_ms": 2.272,
+      "peak_mem_mb": 36.67,
+      "status": "ok"
+    },
+    {
+      "n_tips": 50,
+      "cell_seq_len": 4752,
+      "n_params": 153745,
+      "train_step_ms": 177.493,
+      "peak_mem_mb": 264.97,
+      "status": "ok"
+    },
+    {
+      "n_tips": 200,
+      "cell_seq_len": 79002,
+      "status": "skipped (O(n^4) attention exceeds 8GB VRAM)"
+    },
+    {
+      "n_tips": 500,
+      "cell_seq_len": 497502,
+      "status": "skipped (O(n^4) attention exceeds 8GB VRAM)"
+    }
+  ]
+}

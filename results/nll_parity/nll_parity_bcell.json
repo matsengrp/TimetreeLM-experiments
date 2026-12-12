@@ -1,0 +1,36 @@
+[
+  {
+    "name": "Wyatt_Jaffe",
+    "n_train": 22168,
+    "n_test": 5542,
+    "max_n": 50,
+    "results": [
+      {
+        "model": "farmrats_pointer_d64_L3",
+        "n_params": 167746,
+        "init_test_nll": 9.8533,
+        "train_nll": 8.4331,
+        "test_nll": 8.4965,
+        "best_val_nll": 8.4965,
+        "time_s": 128.76
+      }
+    ]
+  },
+  {
+    "name": "Tang",
+    "n_train": 52733,
+    "n_test": 13184,
+    "max_n": 50,
+    "results": [
+      {
+        "model": "farmrats_pointer_d64_L3",
+        "n_params": 167746,
+        "init_test_nll": 11.0604,
+        "train_nll": 8.5708,
+        "test_nll": 8.8064,
+        "best_val_nll": 8.8064,
+        "time_s": 344.5
+      }
+    ]
+  }
+]
