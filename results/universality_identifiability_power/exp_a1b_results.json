@@ -1,0 +1,61 @@
+{
+  "K": 8,
+  "beta": 4.0,
+  "kl_unif": 0.6397738399586443,
+  "rows": [
+    {
+      "d_key": 1,
+      "bilinear_opt_kl": 0.5318034887313843,
+      "timetreelm_kl": 0.6397898197174072,
+      "deficit_frac": 0.8571428571428572
+    },
+    {
+      "d_key": 2,
+      "bilinear_opt_kl": 0.42301279306411743,
+      "timetreelm_kl": 0.9807823896408081,
+      "deficit_frac": 0.7142857142857143
+    },
+    {
+      "d_key": 3,
+      "bilinear_opt_kl": 0.31486520171165466,
+      "timetreelm_kl": 0.6435694694519043,
+      "deficit_frac": 0.5714285714285714
+    },
+    {
+      "d_key": 4,
+      "bilinear_opt_kl": 0.20976375043392181,
+      "timetreelm_kl": 0.6398048400878906,
+      "deficit_frac": 0.4285714285714286
+    },
+    {
+      "d_key": 5,
+      "bilinear_opt_kl": 0.11063483357429504,
+      "timetreelm_kl": 0.639967679977417,
+      "deficit_frac": 0.2857142857142857
+    },
+    {
+      "d_key": 6,
+      "bilinear_opt_kl": 0.03563898801803589,
+      "timetreelm_kl": 0.5554313063621521,
+      "deficit_frac": 0.1428571428571429
+    },
+    {
+      "d_key": 7,
+      "bilinear_opt_kl": -7.601564711023912e-09,
+      "timetreelm_kl": 0.6349706649780273,
+      "deficit_frac": 0.0
+    },
+    {
+      "d_key": 8,
+      "bilinear_opt_kl": 6.398748837455059e-07,
+      "timetreelm_kl": 1.014110803604126,
+      "deficit_frac": 0.0
+    },
+    {
+      "d_key": 16,
+      "bilinear_opt_kl": -1.619161693611204e-08,
+      "timetreelm_kl": 0.724825382232666,
+      "deficit_frac": 0.0
+    }
+  ]
+}
