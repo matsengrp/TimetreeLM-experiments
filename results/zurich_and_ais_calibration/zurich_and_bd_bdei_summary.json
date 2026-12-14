@@ -1,0 +1,114 @@
+{
+  "provenance": {
+    "farmrats2_commit": "5fbff5f",
+    "script": "experiments/zurich_and_ais_calibration/run_zurich_and_calibration_ais.py",
+    "precision": "float32",
+    "integrator": "Student-t5 adaptive importance sampling",
+    "hardware": "NVIDIA L40S (orca03 card 0)",
+    "note": "Extracted from verified stdout log of run_zurich_and_calibration_ais.py (BD K=1/5/20 + BDEI K=1/5 + all 5 Zurich HIV-1 configs); remaining BDEI K=20 and BDSS K=1/5/20 are in remaining_bdei_bdss_ais_fp32.json."
+  },
+  "zurich_hiv1_msm_n200": {
+    "jittered_tau20_rho025_5rep": {
+      "rho": 0.25,
+      "tau_range_yr": [1.0, 20.0],
+      "n_rep": 5,
+      "timed_logBF_BDSS_vs_BD": 20.77,
+      "timed_logBF_BDSS_vs_BDEI": 18.43,
+      "shape_logBF_BDSS_vs_BD": 3.60,
+      "shape_logBF_BDSS_vs_BDEI": 21.07,
+      "bdss_timed_med_ci95": {
+        "R0": [1.43, 1.14, 1.75],
+        "tau_yr": [9.25, 7.18, 11.78],
+        "X_SS": [9.23, 7.02, 9.97],
+        "f_SS": [0.078, 0.051, 0.164]
+      },
+      "bdss_shape_med_ci95": {
+        "R0": [1.86, 1.43, 2.55],
+        "X_SS": [7.84, 4.97, 9.87],
+        "f_SS": [0.114, 0.055, 0.194]
+      },
+      "min_ess_timed": 606,
+      "min_ess_shape": 1378
+    },
+    "jittered_tau10_rho025_5rep": {
+      "rho": 0.25,
+      "tau_range_yr": [1.0, 10.0],
+      "n_rep": 5,
+      "timed_logBF_BDSS_vs_BD": 21.15,
+      "timed_logBF_BDSS_vs_BDEI": 18.12,
+      "shape_logBF_BDSS_vs_BD": 3.60,
+      "shape_logBF_BDSS_vs_BDEI": 21.07,
+      "bdss_timed_med_ci95": {
+        "R0": [1.38, 1.12, 1.61],
+        "tau_yr": [8.87, 7.14, 9.93],
+        "X_SS": [9.28, 7.04, 9.97],
+        "f_SS": [0.075, 0.051, 0.152]
+      },
+      "min_ess_timed": 683,
+      "min_ess_shape": 1378
+    },
+    "raw_tau20_rho025": {
+      "rho": 0.25,
+      "tau_range_yr": [1.0, 20.0],
+      "note": "18 exact ~1e-9 yr tip ties from 0.01 yr date rounding left intact",
+      "timed_logBF_BDSS_vs_BD": 22.46,
+      "timed_logBF_BDSS_vs_BDEI": -12.75,
+      "shape_logBF_BDSS_vs_BD": 3.58,
+      "shape_logBF_BDSS_vs_BDEI": 21.04,
+      "bdss_timed_med_ci95": {
+        "R0": [1.24, 1.03, 1.52],
+        "tau_yr": [6.27, 5.31, 8.13],
+        "X_SS": [9.75, 8.78, 9.98],
+        "f_SS": [0.066, 0.050, 0.153]
+      },
+      "min_ess_timed": 125,
+      "min_ess_shape": 1411
+    },
+    "jittered_tau20_rho020": {
+      "rho": 0.20,
+      "tau_range_yr": [1.0, 20.0],
+      "timed_logBF_BDSS_vs_BD": 18.16,
+      "timed_logBF_BDSS_vs_BDEI": 14.44,
+      "shape_logBF_BDSS_vs_BD": 2.85,
+      "shape_logBF_BDSS_vs_BDEI": 19.10,
+      "bdss_timed_med_ci95": {
+        "R0": [1.40, 1.14, 1.74],
+        "tau_yr": [8.25, 6.50, 10.70],
+        "X_SS": [9.25, 6.88, 9.97],
+        "f_SS": [0.079, 0.051, 0.172]
+      },
+      "min_ess_timed": 528,
+      "min_ess_shape": 1390
+    },
+    "jittered_tau20_rho030": {
+      "rho": 0.30,
+      "tau_range_yr": [1.0, 20.0],
+      "timed_logBF_BDSS_vs_BD": 22.53,
+      "timed_logBF_BDSS_vs_BDEI": 21.53,
+      "shape_logBF_BDSS_vs_BD": 4.32,
+      "shape_logBF_BDSS_vs_BDEI": 22.72,
+      "bdss_timed_med_ci95": {
+        "R0": [1.43, 1.14, 1.79],
+        "tau_yr": [10.04, 7.92, 13.04],
+        "X_SS": [9.23, 7.04, 9.97],
+        "f_SS": [0.080, 0.051, 0.165]
+      },
+      "min_ess_timed": 631,
+      "min_ess_shape": 1415
+    }
+  },
+  "multi_k_calibration_fp32_ais": {
+    "exact_stadler_vectorized_max_abs_diff": 3.411e-13,
+    "BD": {
+      "param_names": ["R_0", "infectious_period"],
+      "K=1": {"med_ess": 116.4, "min_ess": 31.7, "untempered_ci90": [0.85, 0.85], "exact_stadler_ci90": [0.80, 0.85], "logo_beta": 0.702, "logo_ci90": [0.90, 0.90]},
+      "K=5": {"med_ess": 112.1, "min_ess": 50.4, "untempered_ci90": [0.90, 0.95], "exact_stadler_ci90": [0.90, 0.95], "logo_beta": 1.000, "logo_ci90": [0.90, 0.95]},
+      "K=20": {"med_ess": 48.7, "min_ess": 23.3, "untempered_ci90": [0.90, 0.95], "exact_stadler_ci90": [0.90, 0.95], "logo_beta": 1.000, "logo_ci90": [0.90, 0.95]}
+    },
+    "BDEI": {
+      "param_names": ["R_0", "infectious_period", "inc_ratio"],
+      "K=1": {"med_ess": 105.7, "min_ess": 12.6, "untempered_ci90": [0.95, 0.85, 0.95], "logo_beta": 1.000, "logo_ci90": [0.95, 0.85, 0.95]},
+      "K=5": {"med_ess": 118.0, "min_ess": 37.5, "untempered_ci90": [0.90, 0.85, 0.95], "logo_beta": 0.931, "logo_ci90": [0.90, 0.85, 0.95]}
+    }
+  }
+}
