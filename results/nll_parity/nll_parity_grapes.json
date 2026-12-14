@@ -10,13 +10,26 @@
         "test_nll": 12.3123
       },
       {
+        "model": "xf_shared_shared_vt_lex",
+        "n_params": 39599,
+        "train_nll": 12.9969,
+        "test_nll": 13.2187,
+        "time_s": 1517.82
+      },
+      {
+        "model": "xf_binary_vt_lex",
+        "n_params": 6609,
+        "train_nll": 14.2574,
+        "test_nll": 14.3129,
+        "time_s": 939.49
+      },
+      {
         "model": "farmrats_pointer_d64_L3",
         "n_params": 167746,
         "init_test_nll": 66.3447,
-        "train_nll": 12.3739,
-        "test_nll": 12.3884,
-        "best_val_nll": 12.3884,
-        "time_s": 103.96
+        "train_nll": 12.3631,
+        "test_nll": 12.4191,
+        "time_s": 87.07
       }
     ]
   }
