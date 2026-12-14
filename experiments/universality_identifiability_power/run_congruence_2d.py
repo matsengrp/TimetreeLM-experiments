@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sys
 import time
 from pathlib import Path
@@ -14,7 +15,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-REPO_ROOT = Path("/home/matsen/re/farmrats2")
+EXP_REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(os.environ.get("FARMRATS2_ROOT", str(Path.home() / "re" / "farmrats2")))
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
@@ -27,7 +29,8 @@ from farmrats2.tokenizer import collate_events, prepare_event_example
 
 VIRAL_A_BASE = REPO_ROOT / "results/phylodeep_track_a_sable/checkpoints"
 VIRAL_B_BASE = REPO_ROOT / "results/phylodeep_track_b_sable/checkpoints"
-OUT_PATH = Path("/home/matsen/tmp/power-study-2026-12-14/congruence_2d_profile.json")
+OUT_PATH = EXP_REPO_ROOT / "results" / "universality_identifiability_power" / "congruence_2d_profile.json"
+OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 
 def load_ens(device: torch.device):

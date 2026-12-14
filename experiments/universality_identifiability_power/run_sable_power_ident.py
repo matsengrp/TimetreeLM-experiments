@@ -25,8 +25,9 @@ import numpy as np
 import torch
 from scipy.stats import qmc
 
-# Import farmrats2 strictly read-only from ~/re/farmrats2
-REPO_ROOT = Path("/home/matsen/re/farmrats2")
+# Import farmrats2 strictly read-only from FARMRATS2_ROOT (default ~/re/farmrats2)
+EXP_REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(os.environ.get("FARMRATS2_ROOT", str(Path.home() / "re" / "farmrats2")))
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
@@ -70,7 +71,7 @@ ADS_BASE = REPO_ROOT / "results/macroevolution_ads_sable/checkpoints"
 VIRAL_A_BASE = REPO_ROOT / "results/phylodeep_track_a_sable/checkpoints"
 VIRAL_B_BASE = REPO_ROOT / "results/phylodeep_track_b_sable/checkpoints"
 
-OUT_DIR = Path("/home/matsen/tmp/power-study-2026-12-14")
+OUT_DIR = EXP_REPO_ROOT / "results" / "universality_identifiability_power"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 

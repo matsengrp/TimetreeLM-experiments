@@ -22,5 +22,6 @@
 ## Reproduction Command
 
 ```bash
-/home/matsen/re/farmrats2/.venv/bin/python experiments/token_ablation/run_token_ablation.py
+FARMRATS2_ROOT=${FARMRATS2_ROOT:-$HOME/re/farmrats2}
+"$FARMRATS2_ROOT/.venv/bin/python" experiments/token_ablation/run_token_ablation.py
 ```

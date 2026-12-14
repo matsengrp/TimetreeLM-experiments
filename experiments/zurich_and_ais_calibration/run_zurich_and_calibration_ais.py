@@ -26,7 +26,8 @@ from scipy.stats import qmc
 
 torch.set_num_threads(4)
 
-REPO = Path.home() / "re" / "farmrats2"
+EXP_REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO = Path(os.environ.get("FARMRATS2_ROOT", str(Path.home() / "re" / "farmrats2")))
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(REPO))
 
@@ -50,11 +51,12 @@ from farmrats2.timetree_model import (
 )
 from farmrats2.tokenizer import collate_events, prepare_event_example
 
-WORK_DIR = Path.home() / "tmp" / "power-study-2026-12-14"
+RESULTS_DIR = EXP_REPO_ROOT / "results" / "zurich_and_ais_calibration"
+RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 TRACK_A_DIR = REPO / "results" / "phylodeep_track_a_sable"
 TRACK_B_DIR = REPO / "results" / "phylodeep_track_b_sable"
-ZURICH_PATH = WORK_DIR / "Zurich.trees"
-OUT_JSON = WORK_DIR / "zurich_and_calibration_ais_fp32.json"
+ZURICH_PATH = Path(os.environ.get("ZURICH_TREE_PATH", str(RESULTS_DIR / "Zurich.trees")))
+OUT_JSON = RESULTS_DIR / "zurich_and_calibration_ais_fp32.json"
 
 MODEL_NAMES = ("BD", "BDEI", "BDSS")
 SHAPE_PARAM_INDICES = {

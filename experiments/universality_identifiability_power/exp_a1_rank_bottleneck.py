@@ -190,7 +190,9 @@ def main() -> None:
         pct = 100.0 * res["test_kl"] / kl_unif15
         print(f"{dk:5d} | {res['train_kl']:10.5f} | {res['test_kl']:10.5f} | {pct:10.2f}% | {res['elapsed_s']:7.1f}", flush=True)
 
-    out_path = Path("/home/matsen/.gemini/antigravity-cli/brain/dcfb2d86-86f0-4f43-922f-07d1834d1f32/scratch/exp_a1_results.json")
+    exp_repo_root = Path(__file__).resolve().parents[2]
+    out_path = exp_repo_root / "results" / "universality_identifiability_power" / "exp_a1_results.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps({"n_tips": N_TIPS, "K": K_PARENTS, "beta": BETA, "kl_unif15": kl_unif15, "results": results}, indent=2))
     print(f"Saved -> {out_path}", flush=True)
 

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import pickle
 import sys
 import time
@@ -30,7 +31,9 @@ import torch
 import torch.nn as nn
 from scipy.stats import qmc
 
-sys.path.insert(0, "/home/matsen/re/farmrats2/src")
+EXP_REPO_ROOT = Path(__file__).resolve().parents[2]
+FARMRATS2_ROOT = Path(os.environ.get("FARMRATS2_ROOT", str(Path.home() / "re" / "farmrats2")))
+sys.path.insert(0, str(FARMRATS2_ROOT / "src"))
 
 from farmrats2.conditional import (
     ConditionalFarmratsPointer,
@@ -48,7 +51,7 @@ from farmrats2.tokenizer import EventDataset, collate_events
 from farmrats2.training import TrainConfig, evaluate_nll, train_pointer_model
 from farmrats2.tree import newick_to_events
 
-OUT_PATH = Path("/home/matsen/tmp/power-study-2026-12-14/token_ablation_results.json")
+OUT_PATH = EXP_REPO_ROOT / "results" / "token_ablation" / "token_ablation_results.json"
 OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 VARIANTS: list[tuple[str, tuple[int, ...], bool]] = [
@@ -355,13 +358,17 @@ def run_jaffe_task(device: torch.device, results: dict[str, Any]) -> None:
 
 
 def _resolve_pkl(rel_in_farmrats: str, filename: str) -> Path:
-    for cand in [
-        Path("/home/matsen/re/farmrats2/results") / rel_in_farmrats / filename,
-        Path("/home/matsen/tmp/power-study-2026-12-14") / filename,
-    ]:
+    candidates = [FARMRATS2_ROOT / "results" / rel_in_farmrats / filename]
+    extra_dir = os.environ.get("ABLATION_DATA_DIR")
+    if extra_dir:
+        candidates.append(Path(extra_dir) / filename)
+    for cand in candidates:
         if cand.exists():
             return cand
-    raise FileNotFoundError(f"Could not locate {filename} in farmrats2/results or tmp")
+    raise FileNotFoundError(
+        f"Could not locate {filename} in {FARMRATS2_ROOT / 'results' / rel_in_farmrats} "
+        "(set FARMRATS2_ROOT or ABLATION_DATA_DIR)"
+    )
 
 
 def run_clads_task(device: torch.device, results: dict[str, Any]) -> None:

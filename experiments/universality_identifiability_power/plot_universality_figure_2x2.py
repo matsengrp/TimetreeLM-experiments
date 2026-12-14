@@ -4,6 +4,7 @@
 and compact Supplementary Figure S8 (Study 2 exact Neyman-Pearson efficiency):
   figures/np_efficiency_supp.pdf
 """
+import argparse
 import json
 from pathlib import Path
 import numpy as np
@@ -14,9 +15,28 @@ import matplotlib.gridspec as gridspec
 from matplotlib.lines import Line2D
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 
-SCRATCH = Path("/home/matsen/.gemini/antigravity-cli/brain/dcfb2d86-86f0-4f43-922f-07d1834d1f32/scratch")
-OUT_MAIN = Path("/home/matsen/writing/farmrats2-tex/figures/universality_identifiability_power.pdf")
-OUT_SUPP = Path("/home/matsen/writing/farmrats2-tex/figures/np_efficiency_supp.pdf")
+EXP_REPO_ROOT = Path(__file__).resolve().parents[2]
+RESULTS_DIR = EXP_REPO_ROOT / "results" / "universality_identifiability_power"
+
+_parser = argparse.ArgumentParser(description="Generate Figure 4 and Supplementary Figure S8.")
+_parser.add_argument(
+    "--results-dir",
+    type=Path,
+    default=RESULTS_DIR,
+    help="Directory containing input JSON summaries.",
+)
+_parser.add_argument(
+    "--out-dir",
+    type=Path,
+    default=RESULTS_DIR / "figures",
+    help="Output directory for generated PDF figures.",
+)
+_args, _ = _parser.parse_known_args()
+_args.out_dir.mkdir(parents=True, exist_ok=True)
+
+SCRATCH = _args.results_dir
+OUT_MAIN = _args.out_dir / "universality_identifiability_power.pdf"
+OUT_SUPP = _args.out_dir / "np_efficiency_supp.pdf"
 
 a1b = json.loads((SCRATCH / "exp_a1b_results.json").read_text())
 a2 = json.loads((SCRATCH / "exp_a2_results.json").read_text())

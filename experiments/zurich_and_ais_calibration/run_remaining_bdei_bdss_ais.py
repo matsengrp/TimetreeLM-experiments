@@ -22,8 +22,11 @@ import torch
 
 torch.set_num_threads(4)
 
-WORK_DIR = Path.home() / "tmp" / "power-study-2026-12-14"
-sys.path.insert(0, str(WORK_DIR))
+EXP_DIR = Path(__file__).resolve().parent
+EXP_REPO_ROOT = Path(__file__).resolve().parents[2]
+RESULTS_DIR = EXP_REPO_ROOT / "results" / "zurich_and_ais_calibration"
+RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+sys.path.insert(0, str(EXP_DIR))
 from run_zurich_and_calibration_ais import (
     FREE_NAMES,
     TRACK_A_DIR,
@@ -36,7 +39,7 @@ from run_zurich_and_calibration_ais import (
 )
 from farmrats2.timetree import newick_to_timetree
 
-OUT_JSON = WORK_DIR / "remaining_bdei_bdss_ais_fp32.json"
+OUT_JSON = RESULTS_DIR / "remaining_bdei_bdss_ais_fp32.json"
 
 
 def run_model_ais(
