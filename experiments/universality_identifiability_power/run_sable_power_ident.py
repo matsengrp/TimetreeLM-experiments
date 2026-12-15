@@ -649,19 +649,28 @@ def run_study3_macro(device: torch.device) -> dict[str, Any]:
     P_clads = uniform_prior_precision([(0.05, 0.90), (0.40, 1.15), (0.0, 0.75)])
     P_ads = uniform_prior_precision([(0.25, 1.35), (0.0, 0.75)])
 
-    for n_tips in n_list:
-        tts_cl = [simulate_clads(1.0, 0.45, 0.80, 0.25, n_tips, rng=rng) for _ in range(50)]
-        nf_cl = nested_fisher_decomposition(joint_clads, tts_cl, np.array([0.45, 0.80, 0.25, 1.0]))
-        om_cl_t = parag_omega(nf_cl.fisher_total[:3, :3], P_clads)
-        om_cl_s = parag_omega(nf_cl.fisher_shape[:3, :3], P_clads)
-        # Per-parameter 1D Omega_k = sqrt(I_kk / (I_kk + P_kk))
-        om_cl_per = [float(math.sqrt(max(nf_cl.fisher_total[k, k], 0.0) / (max(nf_cl.fisher_total[k, k], 0.0) + P_clads[k, k]))) for k in range(3)]
+    def schur_profile_last(fisher: np.ndarray) -> np.ndarray:
+        f = 0.5 * (fisher + fisher.T)
+        d = float(f[-1, -1])
+        if d <= 0.0:
+            return f[:-1, :-1].copy()
+        s = f[:-1, :-1] - (f[:-1, -1:] @ f[-1:, :-1]) / d
+        return 0.5 * (s + s.T)
 
-        tts_ad = [simulate_ads(1.0, 0.60, 0.25, n_tips, rng=rng) for _ in range(50)]
+    for n_tips in n_list:
+        tts_cl = [simulate_clads(1.0, 0.45, 0.80, 0.25, n_tips, rng=rng) for _ in range(100)]
+        nf_cl = nested_fisher_decomposition(joint_clads, tts_cl, np.array([0.45, 0.80, 0.25, 1.0]))
+        f_cl_schur = schur_profile_last(nf_cl.fisher_total)
+        om_cl_t = parag_omega(f_cl_schur, P_clads)
+        om_cl_s = parag_omega(nf_cl.fisher_shape[:3, :3], P_clads)
+        om_cl_per = [float(math.sqrt(max(f_cl_schur[k, k], 0.0) / (max(f_cl_schur[k, k], 0.0) + P_clads[k, k]))) for k in range(3)]
+
+        tts_ad = [simulate_ads(1.0, 0.60, 0.25, n_tips, rng=rng) for _ in range(100)]
         nf_ad = nested_fisher_decomposition(joint_ads, tts_ad, np.array([0.60, 0.25, 1.0]))
-        om_ad_t = parag_omega(nf_ad.fisher_total[:2, :2], P_ads)
+        f_ad_schur = schur_profile_last(nf_ad.fisher_total)
+        om_ad_t = parag_omega(f_ad_schur, P_ads)
         om_ad_s = parag_omega(nf_ad.fisher_shape[:2, :2], P_ads)
-        om_ad_per = [float(math.sqrt(max(nf_ad.fisher_total[k, k], 0.0) / (max(nf_ad.fisher_total[k, k], 0.0) + P_ads[k, k]))) for k in range(2)]
+        om_ad_per = [float(math.sqrt(max(f_ad_schur[k, k], 0.0) / (max(f_ad_schur[k, k], 0.0) + P_ads[k, k]))) for k in range(2)]
 
         row = {
             "n_tips": n_tips,

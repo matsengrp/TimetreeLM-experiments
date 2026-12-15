@@ -241,7 +241,7 @@ ax_c.grid(True, alpha=0.5)
 ax_c.legend(loc="lower right", ncol=1, fontsize=6.7, frameon=True, framealpha=0.94, borderpad=0.32, handlelength=1.8)
 
 # -------------------------------------------------------------------------
-# (d) Global Identifiability Axis Across Models (Parag Omega vs. n)
+# (d) Data-vs.-Prior Precision Across Models (Parag Omega vs. n)
 # -------------------------------------------------------------------------
 ax_d = fig.add_subplot(gs[1, 1])
 ns_m_om = [r["n_tips"] for r in res["study3_macro"]["fisher_omega"]]
@@ -268,9 +268,9 @@ ax_d.text(44, thresh + 0.016, r"Data $>$ Prior ($\Omega{=}1/\sqrt{2}$)",
 ax_d.plot(ns_v_om, om_bdei, "-o", color=C_TEAL, lw=1.85, ms=5.2, markeredgecolor="white", markeredgewidth=0.5,
           zorder=4, label=r"BDEI 3D (known $\rho$)")
 ax_d.plot(ns_m_om, om_ads, "-^", color=C_ORANGE, lw=1.75, ms=5.0, markeredgecolor="white", markeredgewidth=0.5,
-          zorder=4, label=r"ADS 2D ($\phi_s, \varepsilon$)")
+          zorder=4, label=r"ADS 2D ($\tau$ prof., $\rho{=}1$)")
 ax_d.plot(ns_m_om, om_clads, "-s", color=C_BLUE, lw=1.75, ms=4.8, markeredgecolor="white", markeredgewidth=0.5,
-          zorder=4, label=r"ClaDS 3D ($\sigma, \alpha, \varepsilon$)")
+          zorder=4, label=r"ClaDS 3D ($\tau$ prof., $\rho{=}1$)")
 ax_d.plot(ns_v_om, om_bdss, "-D", color=C_PURPLE, lw=1.65, ms=4.6, markeredgecolor="white", markeredgewidth=0.5,
           zorder=4, label=r"BDSS 4D (known $\rho$)")
 
@@ -291,10 +291,10 @@ ax_d.set_xlim(30, 520)
 ax_d.set_ylim(-0.04, 1.06)
 ax_d.set_xticks([50, 100, 200, 350, 500])
 ax_d.set_xlabel(r"Number of tips $n$")
-ax_d.set_ylabel(r"Parag Information Ratio $\Omega(\theta)$")
-ax_d.set_title("(d) Global Identifiability Axis Across Models")
+ax_d.set_ylabel(r"Information Ratio $\Omega(\theta)$")
+ax_d.set_title("(d) Data-vs.-Prior Precision Across Models")
 ax_d.grid(True, alpha=0.45, zorder=1)
-ax_d.legend(loc="lower right", bbox_to_anchor=(0.99, 0.22), fontsize=6.3,
+ax_d.legend(loc="lower right", bbox_to_anchor=(0.99, 0.21), fontsize=6.2,
             frameon=True, framealpha=0.94, borderpad=0.28, handlelength=1.6)
 
 # Place colorbar tightly beside ax_b (full height!) and align ax_d cleanly with right column
