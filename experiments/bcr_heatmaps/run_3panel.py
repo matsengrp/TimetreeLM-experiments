@@ -21,6 +21,26 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+ARIAL_RC = {
+    "font.size": 10.5,
+    "axes.titlesize": 11.4,
+    "axes.labelsize": 10.5,
+    "xtick.labelsize": 9.5,
+    "ytick.labelsize": 9.5,
+    "legend.fontsize": 9.0,
+    "font.family": "Arial",
+    "mathtext.fontset": "custom",
+    "mathtext.rm": "Arial",
+    "mathtext.it": "Arial:italic",
+    "mathtext.bf": "Arial:bold",
+    "mathtext.sf": "Arial",
+    "mathtext.cal": "Arial",
+    "mathtext.fallback": "stixsans",
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
+}
+plt.rcParams.update(ARIAL_RC)
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUT_DIR = REPO_ROOT / "results" / "bcr_heatmaps"
 DEFAULT_FIG_PATH = REPO_ROOT.parent.parent / "writing" / "farmrats2-tex" / "figures" / "neutral_deviation.pdf"
@@ -45,18 +65,18 @@ def render_figure(npz_path: Path, out_fig: Path, max_rank_inclusive: int = 35, m
     cmap = plt.get_cmap("RdBu_r").copy()
     cmap.set_bad("white")
 
-    fig, axes = plt.subplots(1, 3, figsize=(13.2, 4.1), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(10.2, 3.35), sharey=True)
     for idx, (ax, mat, (_, _, ttl)) in enumerate(zip(axes, mats, pairs, strict=True)):
         im = ax.imshow(mat, origin="upper", cmap=cmap, vmin=-vmax, vmax=vmax, interpolation="nearest")
-        ax.set_title(ttl, fontsize=11.0)
-        ax.set_xlabel("Parent rank $j$", fontsize=9.8)
+        ax.set_title(ttl, pad=7)
+        ax.set_xlabel("Parent rank $j$")
         if idx == 0:
-            ax.set_ylabel("Event step $i$", fontsize=9.8)
+            ax.set_ylabel("Event step $i$")
         ax.set_xlim(-0.5, R - 0.5)
         ax.set_ylim(R - 0.5, -0.5)
 
     cbar = fig.colorbar(im, ax=axes.ravel().tolist(), fraction=0.022, pad=0.02)
-    cbar.set_label(r"Neutral deviation $\log(q_\phi / q^{\mathrm{neut}})$", fontsize=9.8)
+    cbar.set_label(r"Neutral deviation $\log(q_\phi / q^{\mathrm{neut}})$")
     out_fig.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_fig, bbox_inches="tight")
     plt.close(fig)
