@@ -97,7 +97,7 @@ def render_figure(npz_path: Path, out_fig: Path, max_rank_inclusive: int = 35, m
     )
 
     axes[2].text(
-        0.95, 0.93, "Artifact removed;\nrecovers Jaffe",
+        0.95, 0.93, "Artifact absent;\nmatches Jaffe",
         transform=axes[2].transAxes, ha="right", va="top", fontsize=8.4, color="#127054", fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.26", facecolor="#e6f5ef", edgecolor="#66b89c", lw=0.75),
     )
