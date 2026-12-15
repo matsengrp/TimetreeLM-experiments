@@ -1,16 +1,19 @@
-"""Compute and plot 2D mechanistic neutral-deviation and model-contrast residual fingerprints.
+"""Compute and plot 2D same-dataset MLE neutral-deviation and model-residual fingerprints.
 
-Evaluates trained fp32 5-member TimetreeLM ranked-shape ensembles on 100 simulated trees
-per regime (n = 200 leaves) across:
-  Row 1 (Viral phylodynamics, rho = 0.25):
-    - BD neutral control (R0 = 2.5): flat white (~0 everywhere, Theorem 1)
-    - BDEI vs. neutral (R0 = 2.5, gamma/eps_inc = 2.0): early donor enrichment + late exposed-tip depletion
-    - BDSS vs. neutral (R0 = 2.5, X_SS = 7.0, f_SS = 0.10): broad superspreader wedge + ancestral depletion
-    - BDSS vs. best-fit BDEI residual: log(q_BDSS / q_BDEI(eta_hat_MLE)) on BDSS trees
-  Row 2 (Macroevolution, matched mean normalized Colless imbalance):
-    - ClaDS vs. neutral (sigma = 0.41, alpha = 0.85, eps = 0.20): deep ancestral depletion of persistent slow clades
-    - ADS vs. neutral (phi_s = 0.40, eps = 0.20): sharp age-only newborn-speciation ribbon along diagonal
-    - ClaDS vs. best-fit ADS residual: log(q_ClaDS / q_ADS(eta_hat_MLE)) on ClaDS trees
+Evaluates trained fp32 5-member TimetreeLM ranked-shape ensembles on two shared tree
+collections (100 simulated 200-tip trees each), fitting BOTH competing models by maximum
+likelihood to the EXACT SAME underlying trees so the right-hand column equals (middle - left):
+
+  Row 1 (Viral dataset: 100 BDSS trees, n = 200, rho = 0.25):
+    (a) Best-fit BDEI MLE vs. neutral:  log(q_BDEI(eta_hat) / q^neut)
+    (b) Best-fit BDSS MLE vs. neutral:  log(q_BDSS(eta_hat) / q^neut)
+    (c) Model contrast (b) - (a):       log(q_BDSS(eta_hat) / q_BDEI(eta_hat))
+    (Plus constant-rate BD neutral control verifying max|log(q_BD / q^neut)| <= 0.015.)
+
+  Row 2 (Macroevolutionary dataset: 100 ClaDS trees, n = 200):
+    (d) Best-fit ADS MLE vs. neutral:   log(q_ADS(eta_hat) / q^neut)
+    (e) Best-fit ClaDS MLE vs. neutral: log(q_ClaDS(eta_hat) / q^neut)
+    (f) Model contrast (e) - (d):       log(q_ClaDS(eta_hat) / q_ADS(eta_hat))
 
 Usage:
     CUDA_VISIBLE_DEVICES="" python experiments/mechanistic_fingerprints/run_fingerprints.py
@@ -49,7 +52,7 @@ ARIAL_RC = {
     "mathtext.cal": "STIXGeneral:italic",
     "mathtext.fallback": "stixsans",
     "font.size": 9.4,
-    "axes.titlesize": 10.2,
+    "axes.titlesize": 10.1,
     "axes.labelsize": 9.4,
     "xtick.labelsize": 8.6,
     "ytick.labelsize": 8.6,
@@ -66,8 +69,8 @@ def run_computation(out_dir: Path, n_trees: int = 100, n_tips: int = 200, n_bins
     sys.path.insert(0, str(repo_root))
 
     from farmrats2.conditional import EnsembleConditionalPointer
-    from farmrats2.macroevolution import colless_index, simulate_ads, simulate_clads
-    from farmrats2.phylodynamics import simulate_bd, simulate_bdei, simulate_bdss
+    from farmrats2.macroevolution import colless_index, simulate_clads
+    from farmrats2.phylodynamics import simulate_bd, simulate_bdss
     from farmrats2.sbi import load_conditional_checkpoint
     from farmrats2.timetree import simulated_to_timetree
     from farmrats2.tokenizer import collate_events
@@ -88,6 +91,31 @@ def run_computation(out_dir: Path, n_trees: int = 100, n_tips: int = 200, n_bins
     def total_shape_ll(model: EnsembleConditionalPointer, eta: np.ndarray, seqs: list) -> float:
         th = torch.tensor(eta, dtype=torch.float32).unsqueeze(0).expand(len(seqs), -1)
         return float(model.log_prob(seqs, th).sum().item())
+
+    def fit_mle_coord_search(
+        model: EnsembleConditionalPointer,
+        init_eta: list[float],
+        bounds: list[tuple[float, float]],
+        seqs: list,
+        n_rounds: int = 2,
+    ) -> np.ndarray:
+        eta = np.array(init_eta, dtype=np.float64)
+        best_ll = total_shape_ll(model, eta, seqs)
+        for r in range(n_rounds):
+            for dim, (lo, hi) in enumerate(bounds):
+                if lo == hi:
+                    continue
+                span = (hi - lo) if r == 0 else (hi - lo) * 0.25
+                c_lo = max(lo, eta[dim] - span / 2) if r > 0 else lo
+                c_hi = min(hi, eta[dim] + span / 2) if r > 0 else hi
+                for val in np.linspace(c_lo, c_hi, 11):
+                    cand = eta.copy()
+                    cand[dim] = val
+                    ll = total_shape_ll(model, cand, seqs)
+                    if ll > best_ll:
+                        best_ll = ll
+                        eta = cand
+        return eta
 
     @torch.no_grad()
     def compute_binned_log_ratio(
@@ -152,126 +180,85 @@ def run_computation(out_dir: Path, n_trees: int = 100, n_tips: int = 200, n_bins
     device = torch.device("cpu")
     rng = np.random.default_rng(2026)
 
-    # ---- Viral phylodynamics (n = 200, rho = 0.25) ----
-    print(f"Loading viral ensembles and simulating {n_trees} trees/model (n={n_tips})...", flush=True)
+    # ---- Row 1: Single viral dataset = 100 BDSS trees (n = 200) ----
     bd_ens = load_shape_ens(viral_base, "BD_shape", device)
     bdei_ens = load_shape_ens(viral_base, "BDEI_shape", device)
     bdss_ens = load_shape_ens(viral_base, "BDSS_shape", device)
 
-    eta_bd = np.array([2.5, 0.25])
-    eta_bdei = np.array([2.5, 2.0, 0.25])
-    eta_bdss = np.array([2.5, 7.0, 0.10, 0.25])
-
     bd_seqs = [simulated_to_timetree(simulate_bd(2.5, 4.0, 0.25, n_tips, rng=rng)).seq for _ in range(n_trees)]
-    bdei_seqs = [simulated_to_timetree(simulate_bdei(2.5, 4.0, 8.0, 0.25, n_tips, rng=rng)).seq for _ in range(n_trees)]
     bdss_seqs = [simulated_to_timetree(simulate_bdss(2.5, 4.0, 7.0, 0.10, 0.25, n_tips, rng=rng)).seq for _ in range(n_trees)]
 
-    # Fine 2D MLE fit of BDEI (R0, inc_ratio | rho=0.25) to BDSS trees (using first 40 trees for speed, then verify)
-    best_bdei_ll, best_bdei_eta = -1e18, None
-    for r0_g in np.linspace(1.4, 3.6, 12):
-        for inc_g in np.geomspace(0.25, 4.0, 13):
-            ll = total_shape_ll(bdei_ens, np.array([r0_g, inc_g, 0.25]), bdss_seqs[:30])
-            if ll > best_bdei_ll:
-                best_bdei_ll, best_bdei_eta = ll, np.array([float(r0_g), float(inc_g), 0.25])
-    ll_bdss_on_bdss = total_shape_ll(bdss_ens, eta_bdss, bdss_seqs) / n_trees
-    ll_bestbdei_on_bdss = total_shape_ll(bdei_ens, best_bdei_eta, bdss_seqs) / n_trees
-    print(
-        f"  Best-fit BDEI on BDSS: R0={best_bdei_eta[0]:.2f}, inc_ratio={best_bdei_eta[1]:.2f} | "
-        f"mean ΔLL(BDSS - best BDEI) = {ll_bdss_on_bdss - ll_bestbdei_on_bdss:+.2f} nats/tree",
-        flush=True,
+    eta_bdei_hat = fit_mle_coord_search(
+        bdei_ens, [2.2, 1.5, 0.25], [(1.2, 4.5), (0.2, 5.0), (0.25, 0.25)], bdss_seqs[:40]
+    )
+    eta_bdss_hat = fit_mle_coord_search(
+        bdss_ens, [2.5, 7.0, 0.10, 0.25], [(1.2, 4.5), (2.0, 10.0), (0.05, 0.25), (0.25, 0.25)], bdss_seqs[:40]
     )
 
-    bd_nd, bd_cnt = compute_binned_log_ratio(bd_ens, eta_bd, bd_seqs)
-    bdei_nd, bdei_cnt = compute_binned_log_ratio(bdei_ens, eta_bdei, bdei_seqs)
-    bdss_nd, bdss_cnt = compute_binned_log_ratio(bdss_ens, eta_bdss, bdss_seqs)
-    bdss_vs_bestbdei, bvb_cnt = compute_binned_log_ratio(
-        bdss_ens, eta_bdss, bdss_seqs, model_den=bdei_ens, eta_den=best_bdei_eta
-    )
+    ll_bdss_hat = total_shape_ll(bdss_ens, eta_bdss_hat, bdss_seqs) / n_trees
+    ll_bdei_hat = total_shape_ll(bdei_ens, eta_bdei_hat, bdss_seqs) / n_trees
 
-    # ---- Macroevolution (n = 200, matched mean normalized Colless) ----
-    print(f"Loading macro ensembles and matching Colless imbalance (n={n_tips})...", flush=True)
+    bd_nd, _ = compute_binned_log_ratio(bd_ens, np.array([2.5, 0.25]), bd_seqs)
+    bdei_on_bdss, _ = compute_binned_log_ratio(bdei_ens, eta_bdei_hat, bdss_seqs)
+    bdss_on_bdss, _ = compute_binned_log_ratio(bdss_ens, eta_bdss_hat, bdss_seqs)
+    viral_resid, _ = compute_binned_log_ratio(
+        bdss_ens, eta_bdss_hat, bdss_seqs, model_den=bdei_ens, eta_den=eta_bdei_hat
+    )
+    max_diff_v = float(np.nanmax(np.abs((bdss_on_bdss - bdei_on_bdss) - viral_resid)))
+
+    # ---- Row 2: Single macroevolutionary dataset = 100 ClaDS trees (n = 200) ----
     clads_ens = load_shape_ens(macro_base, "ClaDS_iso_shape", device)
     ads_ens = load_shape_ens(ads_base, "ADS_iso_shape", device)
 
-    eta_ads = np.array([0.40, 0.20])
-    ads_tts = [simulate_ads(1.0, 0.40, 0.20, n_tips, rng=rng) for _ in range(n_trees)]
-    ads_seqs = [tt.seq for tt in ads_tts]
-    ads_col_arr = np.array([colless_index(s) for s in ads_seqs], dtype=np.float64)
+    clads_seqs = [simulate_clads(1.0, 0.45, 0.85, 0.20, n_tips, rng=rng).seq for _ in range(n_trees)]
+    clads_col = np.array([colless_index(s) for s in clads_seqs], dtype=np.float64)
 
-    # Match ClaDS sigma to ADS mean Colless
-    best_sig, best_diff, clads_seqs, clads_col_arr = 0.41, 1e9, None, None
-    for sig_cand in [0.38, 0.40, 0.41, 0.42, 0.44]:
-        cand_seqs = [simulate_clads(1.0, sig_cand, 0.85, 0.20, n_tips, rng=rng).seq for _ in range(n_trees)]
-        c_arr = np.array([colless_index(s) for s in cand_seqs], dtype=np.float64)
-        print(
-            f"  ClaDS sigma={sig_cand:.2f}: Colless={c_arr.mean():.4f}±{c_arr.std():.4f} "
-            f"(target ADS={ads_col_arr.mean():.4f}±{ads_col_arr.std():.4f})",
-            flush=True,
-        )
-        if abs(c_arr.mean() - ads_col_arr.mean()) < best_diff:
-            best_diff, best_sig, clads_seqs, clads_col_arr = abs(c_arr.mean() - ads_col_arr.mean()), sig_cand, cand_seqs, c_arr
-
-    eta_clads = np.array([best_sig, 0.85, 0.20])
-
-    # Fine 2D MLE fit of ADS (phi_s, eps) to ClaDS trees
-    best_ads_ll, best_ads_eta = -1e18, None
-    for phi_g in np.linspace(0.30, 0.90, 13):
-        for eps_g in np.linspace(0.0, 0.70, 8):
-            ll = total_shape_ll(ads_ens, np.array([phi_g, eps_g]), clads_seqs[:30])
-            if ll > best_ads_ll:
-                best_ads_ll, best_ads_eta = ll, np.array([float(phi_g), float(eps_g)])
-    ll_clads_on_clads = total_shape_ll(clads_ens, eta_clads, clads_seqs) / n_trees
-    ll_bestads_on_clads = total_shape_ll(ads_ens, best_ads_eta, clads_seqs) / n_trees
-    print(
-        f"  Best-fit ADS on ClaDS: phi_s={best_ads_eta[0]:.2f}, eps={best_ads_eta[1]:.2f} | "
-        f"mean ΔLL(ClaDS - best ADS) = {ll_clads_on_clads - ll_bestads_on_clads:+.2f} nats/tree",
-        flush=True,
+    eta_ads_hat = fit_mle_coord_search(ads_ens, [0.60, 0.10], [(0.25, 1.30), (0.0, 0.75)], clads_seqs[:40])
+    eta_clads_hat = fit_mle_coord_search(
+        clads_ens, [0.45, 0.85, 0.20], [(0.05, 0.90), (0.40, 1.15), (0.0, 0.75)], clads_seqs[:40]
     )
 
-    clads_nd, clads_cnt = compute_binned_log_ratio(clads_ens, eta_clads, clads_seqs)
-    ads_nd, ads_cnt = compute_binned_log_ratio(ads_ens, eta_ads, ads_seqs)
-    clads_vs_bestads, cva_cnt = compute_binned_log_ratio(
-        clads_ens, eta_clads, clads_seqs, model_den=ads_ens, eta_den=best_ads_eta
+    ll_clads_hat = total_shape_ll(clads_ens, eta_clads_hat, clads_seqs) / n_trees
+    ll_ads_hat = total_shape_ll(ads_ens, eta_ads_hat, clads_seqs) / n_trees
+
+    ads_on_clads, _ = compute_binned_log_ratio(ads_ens, eta_ads_hat, clads_seqs)
+    clads_on_clads, _ = compute_binned_log_ratio(clads_ens, eta_clads_hat, clads_seqs)
+    macro_resid, _ = compute_binned_log_ratio(
+        clads_ens, eta_clads_hat, clads_seqs, model_den=ads_ens, eta_den=eta_ads_hat
     )
+    max_diff_m = float(np.nanmax(np.abs((clads_on_clads - ads_on_clads) - macro_resid)))
 
     out_dir.mkdir(parents=True, exist_ok=True)
     np.savez(
         out_dir / "fingerprints_grids.npz",
-        bd_nd=bd_nd, bd_cnt=bd_cnt,
-        bdei_nd=bdei_nd, bdei_cnt=bdei_cnt,
-        bdss_nd=bdss_nd, bdss_cnt=bdss_cnt,
-        bdss_vs_bestbdei=bdss_vs_bestbdei, bvb_cnt=bvb_cnt,
-        clads_nd=clads_nd, clads_cnt=clads_cnt,
-        ads_nd=ads_nd, ads_cnt=ads_cnt,
-        clads_vs_bestads=clads_vs_bestads, cva_cnt=cva_cnt,
+        bd_nd=bd_nd,
+        bdei_on_bdss=bdei_on_bdss,
+        bdss_on_bdss=bdss_on_bdss,
+        viral_resid=viral_resid,
+        ads_on_clads=ads_on_clads,
+        clads_on_clads=clads_on_clads,
+        macro_resid=macro_resid,
     )
     meta = {
         "n_trees": n_trees,
         "n_tips": n_tips,
-        "n_bins": n_bins,
         "elapsed_sec": round(time.perf_counter() - t0, 2),
         "viral": {
+            "true_bdss_eta": [2.5, 7.0, 0.1, 0.25],
             "bd_max_abs_nd": float(np.nanmax(np.abs(bd_nd))),
-            "bdei_eta": eta_bdei.tolist(),
-            "bdei_max_abs_nd": float(np.nanmax(np.abs(bdei_nd))),
-            "bdss_eta": eta_bdss.tolist(),
-            "bdss_max_abs_nd": float(np.nanmax(np.abs(bdss_nd))),
-            "best_fit_bdei_on_bdss_eta": best_bdei_eta.tolist(),
-            "mean_delta_ll_bdss_minus_best_bdei": float(ll_bdss_on_bdss - ll_bestbdei_on_bdss),
-            "bdss_vs_bestbdei_max_abs": float(np.nanmax(np.abs(bdss_vs_bestbdei))),
+            "bdei_mle_eta": eta_bdei_hat.tolist(),
+            "bdss_mle_eta": eta_bdss_hat.tolist(),
+            "mean_delta_ll": float(ll_bdss_hat - ll_bdei_hat),
+            "identity_check": max_diff_v,
         },
         "macro": {
-            "clads_eta": eta_clads.tolist(),
-            "clads_colless_mean": float(clads_col_arr.mean()),
-            "clads_colless_sd": float(clads_col_arr.std()),
-            "ads_eta": eta_ads.tolist(),
-            "ads_colless_mean": float(ads_col_arr.mean()),
-            "ads_colless_sd": float(ads_col_arr.std()),
-            "best_fit_ads_on_clads_eta": best_ads_eta.tolist(),
-            "mean_delta_ll_clads_minus_best_ads": float(ll_clads_on_clads - ll_bestads_on_clads),
-            "clads_max_abs_nd": float(np.nanmax(np.abs(clads_nd))),
-            "ads_max_abs_nd": float(np.nanmax(np.abs(ads_nd))),
-            "clads_vs_bestads_max_abs": float(np.nanmax(np.abs(clads_vs_bestads))),
+            "true_clads_eta": [0.45, 0.85, 0.2],
+            "clads_colless_mean": float(clads_col.mean()),
+            "clads_colless_sd": float(clads_col.std()),
+            "ads_mle_eta": eta_ads_hat.tolist(),
+            "clads_mle_eta": eta_clads_hat.tolist(),
+            "mean_delta_ll": float(ll_clads_hat - ll_ads_hat),
+            "identity_check": max_diff_m,
         },
     }
     (out_dir / "fingerprints_meta.json").write_text(json.dumps(meta, indent=2))
@@ -287,17 +274,27 @@ def render_figure(out_dir: Path, out_fig: Path) -> None:
     cmap.set_bad("white")
 
     fig, axes = plt.subplots(
-        2, 3, figsize=(10.6, 6.55), gridspec_kw={"hspace": 0.40, "wspace": 0.22}
+        2, 3, figsize=(10.6, 6.95), gridspec_kw={"hspace": 0.58, "wspace": 0.22, "top": 0.895, "bottom": 0.08}
     )
 
-    # ---- Row 1: Viral phylodynamics ----
-    v_mats = [d["bdei_nd"], d["bdss_nd"], d["bdss_vs_bestbdei"]]
-    inc_hat = meta["viral"]["best_fit_bdei_on_bdss_eta"][1]
-    r0_hat = meta["viral"]["best_fit_bdei_on_bdss_eta"][0]
+    # Row-level section headers to make the shared dataset unmistakable!
+    fig.text(
+        0.465, 0.948,
+        "Viral dataset: 100 simulated BDSS trees ($n = 200$), both models fit by MLE",
+        ha="center", va="bottom", fontsize=10.4, fontweight="bold", color="#222222",
+    )
+    fig.text(
+        0.465, 0.456,
+        "Macroevolutionary dataset: 100 simulated ClaDS trees ($n = 200$), both models fit by MLE",
+        ha="center", va="bottom", fontsize=10.4, fontweight="bold", color="#222222",
+    )
+
+    # ---- Row 1: Viral BDSS dataset (same 100 trees across a, b, c) ----
+    v_mats = [d["bdei_on_bdss"], d["bdss_on_bdss"], d["viral_resid"]]
     v_ttls = [
-        "(a) Viral BDEI vs. neutral",
-        "(b) Viral BDSS vs. neutral",
-        "(c) BDSS vs. best-fit BDEI",
+        "(a) Best-fit BDEI vs. neutral",
+        "(b) Best-fit BDSS vs. neutral",
+        "(c) Difference: (b) \u2212 (a)",
     ]
     vmax_v = float(np.nanpercentile(np.abs(np.concatenate([m[np.isfinite(m)] for m in v_mats])), 99.2))
     vmax_v = max(round(vmax_v, 2), 0.35)
@@ -307,7 +304,7 @@ def render_figure(out_dir: Path, out_fig: Path) -> None:
             mat, origin="upper", cmap=cmap, vmin=-vmax_v, vmax=vmax_v,
             extent=[0.0, 1.0, 1.0, 0.0], interpolation="nearest",
         )
-        ax.set_title(ttl, pad=7)
+        ax.set_title(ttl, pad=6)
         ax.set_xlabel("Parent depth $j / m$")
         if idx == 0:
             ax.set_ylabel("Event depth $i / m$")
@@ -318,7 +315,7 @@ def render_figure(out_dir: Path, out_fig: Path) -> None:
 
     # Crisp mechanistic callouts in empty upper-right triangles (Row 1)
     axes[0, 0].text(
-        0.95, 0.93, "Exposed refractory:\nthin donor ridge +\nlate tip depletion",
+        0.95, 0.93, "Misspecified BDEI:\nthin donor ridge +\nlate tip depletion",
         transform=axes[0, 0].transAxes, ha="right", va="top", fontsize=7.6, color="#125540",
         bbox=dict(boxstyle="round,pad=0.25", facecolor="#eef8f4", edgecolor="#66b89c", lw=0.7),
     )
@@ -328,16 +325,17 @@ def render_figure(out_dir: Path, out_fig: Path) -> None:
                         arrowprops=dict(arrowstyle="->", color="#2166ac", lw=0.95))
 
     axes[0, 1].text(
-        0.95, 0.93, "Superspreading:\nbroad burst wedge +\nancestral depletion",
+        0.95, 0.93, "Fitted BDSS:\nbroad burst wedge +\nancestral depletion",
         transform=axes[0, 1].transAxes, ha="right", va="top", fontsize=7.6, color="#483d8b",
         bbox=dict(boxstyle="round,pad=0.25", facecolor="#f3f2fa", edgecolor="#9e9ac8", lw=0.7),
     )
     axes[0, 1].annotate("", xy=(0.45, 0.49), xytext=(0.64, 0.255),
                         arrowprops=dict(arrowstyle="->", color="#b2182b", lw=0.95))
 
+    dll_v = meta["viral"]["mean_delta_ll"]
     axes[0, 2].text(
         0.95, 0.93,
-        f"Best-fit BDEI MLE\n($R_0$={r0_hat:.1f}, $\\gamma/\\varepsilon_{{\\mathrm{{inc}}}}$={inc_hat:.1f})\nmisses bursts & tips",
+        f"BDSS vs. BDEI residual\n($\\Delta\\log L$ = +{dll_v:.1f} nats/tree):\nmulti-step bursts & tips",
         transform=axes[0, 2].transAxes, ha="right", va="top", fontsize=7.4, color="#2b2b2b",
         bbox=dict(boxstyle="round,pad=0.25", facecolor="#f7f9fc", edgecolor="#bfc6d0", lw=0.7),
     )
@@ -351,26 +349,22 @@ def render_figure(out_dir: Path, out_fig: Path) -> None:
     cbar0.set_ticklabels(["$-0.30$", "$-0.15$", "0", "$+0.15$", "$+0.30$"])
     cbar0.set_label(r"Log-ratio $\log(q_1 / q_2)$")
 
-    # ---- Row 2: Matched-Colless Macroevolution ----
-    m_mats = [d["clads_nd"], d["ads_nd"], d["clads_vs_bestads"]]
-    cl_sig = meta["macro"]["clads_eta"][0]
-    cl_col = meta["macro"]["clads_colless_mean"]
-    ad_col = meta["macro"]["ads_colless_mean"]
-    ad_phi_hat = meta["macro"]["best_fit_ads_on_clads_eta"][0]
+    # ---- Row 2: Macroevolutionary ClaDS dataset (same 100 trees across d, e, f) ----
+    m_mats = [d["ads_on_clads"], d["clads_on_clads"], d["macro_resid"]]
     m_ttls = [
-        f"(d) ClaDS vs. neutral (Colless {cl_col:.3f})",
-        f"(e) ADS vs. neutral (Colless {ad_col:.3f})",
-        "(f) ClaDS vs. best-fit ADS",
+        "(d) Best-fit ADS vs. neutral",
+        "(e) Best-fit ClaDS vs. neutral",
+        "(f) Difference: (e) \u2212 (d)",
     ]
     vmax_m = float(np.nanpercentile(np.abs(np.concatenate([m[np.isfinite(m)] for m in m_mats])), 98.5))
-    vmax_m = max(round(vmax_m, 1), 2.2)
+    vmax_m = max(round(vmax_m, 1), 2.5)
 
     for idx, (ax, mat, ttl) in enumerate(zip(axes[1], m_mats, m_ttls, strict=True)):
         im1 = ax.imshow(
             mat, origin="upper", cmap=cmap, vmin=-vmax_m, vmax=vmax_m,
             extent=[0.0, 1.0, 1.0, 0.0], interpolation="nearest",
         )
-        ax.set_title(ttl, pad=7)
+        ax.set_title(ttl, pad=6)
         ax.set_xlabel("Parent depth $j / m$")
         if idx == 0:
             ax.set_ylabel("Event depth $i / m$")
@@ -382,25 +376,26 @@ def render_figure(out_dir: Path, out_fig: Path) -> None:
     # Crisp mechanistic callouts in empty upper-right triangles (Row 2)
     axes[1, 0].text(
         0.95, 0.93,
-        f"Heritable rates ($\\sigma$={cl_sig:.2f}):\nearly slow clades stay\ndepleted permanently",
-        transform=axes[1, 0].transAxes, ha="right", va="top", fontsize=7.6, color="#1f4e8c",
-        bbox=dict(boxstyle="round,pad=0.25", facecolor="#eef4fb", edgecolor="#7ea6d6", lw=0.7),
+        "Misspecified ADS:\nsharp newborn ribbon;\nresets on every split",
+        transform=axes[1, 0].transAxes, ha="right", va="top", fontsize=7.6, color="#a64300",
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="#fef3ea", edgecolor="#e69b66", lw=0.7),
     )
-    axes[1, 0].annotate("", xy=(0.15, 0.80), xytext=(0.54, 0.255),
-                        arrowprops=dict(arrowstyle="->", color="#2166ac", lw=0.95))
+    axes[1, 0].annotate("", xy=(0.62, 0.63), xytext=(0.72, 0.255),
+                        arrowprops=dict(arrowstyle="->", color="#b2182b", lw=0.95))
 
     axes[1, 1].text(
         0.95, 0.93,
-        "Age-dependent ($\\phi_s$=0.40):\nsharp newborn ribbon;\nresets on every split",
-        transform=axes[1, 1].transAxes, ha="right", va="top", fontsize=7.6, color="#a64300",
-        bbox=dict(boxstyle="round,pad=0.25", facecolor="#fef3ea", edgecolor="#e69b66", lw=0.7),
+        "Fitted ClaDS:\nearly slow clades stay\ndepleted permanently",
+        transform=axes[1, 1].transAxes, ha="right", va="top", fontsize=7.6, color="#1f4e8c",
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="#eef4fb", edgecolor="#7ea6d6", lw=0.7),
     )
-    axes[1, 1].annotate("", xy=(0.62, 0.63), xytext=(0.72, 0.255),
-                        arrowprops=dict(arrowstyle="->", color="#b2182b", lw=0.95))
+    axes[1, 1].annotate("", xy=(0.15, 0.80), xytext=(0.54, 0.255),
+                        arrowprops=dict(arrowstyle="->", color="#2166ac", lw=0.95))
 
+    dll_m = meta["macro"]["mean_delta_ll"]
     axes[1, 2].text(
         0.95, 0.93,
-        f"Best-fit ADS MLE ($\\phi_s$={ad_phi_hat:.2f})\nover-predicts newborns,\nmisses slow clades",
+        f"ClaDS vs. ADS residual\n($\\Delta\\log L$ = +{dll_m:.1f} nats/tree):\nnewborns & slow clades",
         transform=axes[1, 2].transAxes, ha="right", va="top", fontsize=7.4, color="#2b2b2b",
         bbox=dict(boxstyle="round,pad=0.25", facecolor="#f7f9fc", edgecolor="#bfc6d0", lw=0.7),
     )
@@ -421,7 +416,7 @@ def render_figure(out_dir: Path, out_fig: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Compute and plot 2D mechanistic tree-shape fingerprints.")
+    parser = argparse.ArgumentParser(description="Compute and plot same-dataset MLE tree-shape fingerprints.")
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     parser.add_argument("--out-fig", type=Path, default=DEFAULT_FIG_PATH)
     parser.add_argument("--plot-only", action="store_true")
