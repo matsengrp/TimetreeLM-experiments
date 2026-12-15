@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Generate publication-ready zero-gap 2x2 main-text Figure 6:
-  figures/universality_identifiability_power.pdf
+"""Generate publication-ready 1x2 main-text figures:
+  figures/validation_ceiling_congruence.pdf  (Fig. 2: Exact NP ceiling & BD congruence)
+  figures/power_fisher_audit.pdf             (Fig. 5: Amortized Bayesian power & Fisher audit)
 and 1x2 Supplementary Figure (Propositions S2-S4 expressivity bounds):
   figures/expressivity_bounds_supp.pdf
 """
@@ -34,7 +35,8 @@ _args, _ = _parser.parse_known_args()
 _args.out_dir.mkdir(parents=True, exist_ok=True)
 
 SCRATCH = _args.results_dir
-OUT_MAIN = _args.out_dir / "universality_identifiability_power.pdf"
+OUT_FIG2 = _args.out_dir / "validation_ceiling_congruence.pdf"
+OUT_FIG5 = _args.out_dir / "power_fisher_audit.pdf"
 OUT_SUPP = _args.out_dir / "expressivity_bounds_supp.pdf"
 
 a1b = json.loads((SCRATCH / "exp_a1b_results.json").read_text())
@@ -82,27 +84,23 @@ plt.rcParams.update({
 })
 
 # =========================================================================
-# MAIN FIGURE (Option B: zero-gap 2x2 hero layout)
-# Left col (wider ~1.36x) holds (a) Expressivity w/ inset & (c) Power vs n
-# Right col (~1.0x) holds (b) 90-deg prior-box Contour + cbar & (d) Parag Omega
+# FIGURE 2 (1x2): Exact Neyman-Pearson Ceiling & BD Congruence Geometry
 # =========================================================================
-fig = plt.figure(figsize=(9.0, 6.65))
-gs = gridspec.GridSpec(
-    2, 2,
+fig2 = plt.figure(figsize=(9.0, 3.45))
+gs2 = gridspec.GridSpec(
+    1, 2,
     width_ratios=[1.34, 1.0],
-    height_ratios=[1.0, 1.0],
     wspace=0.22,
-    hspace=0.33,
     left=0.075,
-    right=0.95,
-    top=0.945,
-    bottom=0.078,
+    right=0.93,
+    top=0.90,
+    bottom=0.145,
 )
 
 # -------------------------------------------------------------------------
 # (a) Near-Exact Neyman-Pearson Ceiling (BD): y = x Exact-vs.-Neural Parity
 # -------------------------------------------------------------------------
-ax_a = fig.add_subplot(gs[0, 0])
+ax_a = fig2.add_subplot(gs2[0, 0])
 s2_rows = res["study2_np_efficiency"]["rows"]
 labels_n = {100: r"$n{=}100$ (unseen)", 200: r"$n{=}200$", 350: r"$n{=}350$", 500: r"$n{=}500$"}
 markers_eta = {0.05: "o", 0.10: "s", 0.15: "D", 0.25: "^"}
@@ -168,7 +166,7 @@ ax_a.grid(True, alpha=0.5, zorder=0)
 # -------------------------------------------------------------------------
 # (b) Local Identifiability Axis: Louca-Pennell Congruence (90-deg prior-box)
 # -------------------------------------------------------------------------
-ax_b = fig.add_subplot(gs[0, 1])
+ax_b = fig2.add_subplot(gs2[0, 1])
 rho_g = np.array(c2["rho_grid"])
 r0_g = np.array(c2["r0_grid"])
 Z_plot = np.array(c2["neural_profile_delta_ll"]).T  # [i_r0, i_rho]
@@ -235,10 +233,37 @@ ax_b.set_ylabel(r"Basic reproduction number $R_0$")
 ax_b.set_title("(b) Local Identifiability Axis: BD Congruence")
 ax_b.legend(loc="lower right", fontsize=6.4, frameon=True, framealpha=0.93, borderpad=0.28)
 
+fig2.canvas.draw()
+pos_b = ax_b.get_position()
+cax = fig2.add_axes([pos_b.x1 + 0.012, pos_b.y0, 0.016, pos_b.height])
+cbar = fig2.colorbar(cf, cax=cax)
+cbar.set_label(r"Profile $\Delta\log L$ (nats, $\tau$ profiled)", fontsize=7.8)
+cbar.ax.tick_params(labelsize=7.2)
+cbar.set_ticks([-24, -18, -12, -6, 0])
+
+OUT_FIG2.parent.mkdir(parents=True, exist_ok=True)
+fig2.savefig(OUT_FIG2, bbox_inches="tight", dpi=300)
+plt.close(fig2)
+print(f"Saved {OUT_FIG2}")
+
+# =========================================================================
+# FIGURE 5 (1x2): Amortized Bayesian Power Analysis & Neural Fisher Audit
+# =========================================================================
+fig5 = plt.figure(figsize=(9.0, 3.45))
+gs5 = gridspec.GridSpec(
+    1, 2,
+    width_ratios=[1.08, 1.0],
+    wspace=0.23,
+    left=0.075,
+    right=0.985,
+    top=0.90,
+    bottom=0.145,
+)
+
 # -------------------------------------------------------------------------
-# (c) Amortized Bayesian Power Analysis (shared model palette with Panel d)
+# (a) Amortized Bayesian Power Analysis (shared model palette with Panel b)
 # -------------------------------------------------------------------------
-ax_c = fig.add_subplot(gs[1, 0])
+ax_c = fig5.add_subplot(gs5[0, 0])
 ns_m = [50, 100, 200, 500]
 clads_030_t = [r["pow_cal05_timed"]*100 for r in res["study3_macro"]["clads_power"] if abs(r["sigma"]-0.30)<1e-6]
 clads_030_s = [r["pow_cal05_shape"]*100 for r in res["study3_macro"]["clads_power"] if abs(r["sigma"]-0.30)<1e-6]
@@ -272,14 +297,14 @@ ax_c.set_ylim(25, 106)
 ax_c.set_xticks([50, 100, 200, 350, 500])
 ax_c.set_xlabel(r"Number of tips $n$")
 ax_c.set_ylabel("Calibrated 5% power / acc. (%)")
-ax_c.set_title("(c) Amortized Bayesian Power Analysis")
+ax_c.set_title("(a) Amortized Bayesian Power Analysis")
 ax_c.grid(True, alpha=0.5)
 ax_c.legend(loc="lower right", ncol=1, fontsize=6.6, frameon=True, framealpha=0.94, borderpad=0.32, handlelength=1.9)
 
 # -------------------------------------------------------------------------
-# (d) Data-vs.-Prior Precision Across Models (Parag Omega vs. n)
+# (b) Data-vs.-Prior Precision Across Models (Parag Omega vs. n)
 # -------------------------------------------------------------------------
-ax_d = fig.add_subplot(gs[1, 1])
+ax_d = fig5.add_subplot(gs5[0, 1])
 ns_m_om = [r["n_tips"] for r in res["study3_macro"]["fisher_omega"]]
 om_clads = [r["clads_omega_timed"] for r in res["study3_macro"]["fisher_omega"]]
 om_ads   = [r["ads_omega_timed"] for r in res["study3_macro"]["fisher_omega"]]
@@ -335,27 +360,15 @@ ax_d.set_ylim(-0.04, 1.06)
 ax_d.set_xticks([50, 100, 200, 350, 500])
 ax_d.set_xlabel(r"Number of tips $n$")
 ax_d.set_ylabel(r"Information Ratio $\Omega(\theta)$")
-ax_d.set_title("(d) Neural Fisher Identifiability Audit")
+ax_d.set_title("(b) Neural Fisher Identifiability Audit")
 ax_d.grid(True, alpha=0.45, zorder=1)
 ax_d.legend(loc="lower right", bbox_to_anchor=(0.99, 0.21), fontsize=6.2,
             frameon=True, framealpha=0.94, borderpad=0.28, handlelength=1.6)
 
-# Place colorbar tightly beside ax_b (full height!) and align ax_d cleanly with right column
-fig.canvas.draw()
-pos_b = ax_b.get_position()
-cax = fig.add_axes([pos_b.x1 + 0.012, pos_b.y0, 0.016, pos_b.height])
-cbar = fig.colorbar(cf, cax=cax)
-cbar.set_label(r"Profile $\Delta\log L$ (nats, $\tau$ profiled)", fontsize=7.6)
-cbar.ax.tick_params(labelsize=7.0)
-cbar.set_ticks([-24, -18, -12, -6, 0])
-
-pos_d = ax_d.get_position()
-ax_d.set_position([pos_b.x0, pos_d.y0, max(pos_d.width, (pos_b.x1 + 0.075) - pos_b.x0), pos_d.height])
-
-OUT_MAIN.parent.mkdir(parents=True, exist_ok=True)
-fig.savefig(OUT_MAIN, bbox_inches="tight", dpi=300)
-plt.close(fig)
-print(f"Saved {OUT_MAIN}")
+OUT_FIG5.parent.mkdir(parents=True, exist_ok=True)
+fig5.savefig(OUT_FIG5, bbox_inches="tight", dpi=300)
+plt.close(fig5)
+print(f"Saved {OUT_FIG5}")
 
 # =========================================================================
 # SUPPLEMENTARY FIGURE: Expressivity Bounds (Props. S2-S4)
