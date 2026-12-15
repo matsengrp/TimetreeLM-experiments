@@ -263,8 +263,9 @@ ax_c.plot(ns_v, bdss_35_t, "-D", color=C_PURPLE, lw=1.75, ms=5.0, markeredgecolo
 ax_c.plot(ns_m, cva_t, "-.P", color=C_CHARCOAL, lw=1.45, ms=5.0, markeredgecolor="white", markeredgewidth=0.4,
           zorder=4, label="ClaDS vs. ADS (2-way acc.)")
 
-ax_c.axhline(80, color=C_GRAY, ls=":", lw=0.9, alpha=0.7)
-ax_c.text(508, 77.0, "80% power", fontsize=6.8, color=C_GRAY, ha="right", va="top")
+ax_c.axhspan(80, 106, color="#e6f5ef", alpha=0.45, zorder=0)
+ax_c.axhline(80, color=C_TEAL, ls=":", lw=1.0, alpha=0.85, zorder=1)
+ax_c.text(508, 81.4, r"Well-powered ($\geq 80\%$)", fontsize=6.7, color="#127054", ha="right", va="bottom")
 
 ax_c.set_xlim(30, 520)
 ax_c.set_ylim(25, 106)
@@ -308,6 +309,13 @@ ax_d.plot(ns_m_om, om_clads, "-s", color=C_BLUE, lw=1.75, ms=4.8, markeredgecolo
           zorder=4, label=r"ClaDS 3D ($\tau$ prof., $\rho{=}1$)")
 ax_d.plot(ns_v_om, om_bdss, "-D", color=C_PURPLE, lw=1.65, ms=4.6, markeredgecolor="white", markeredgewidth=0.5,
           zorder=4, label=r"BDSS 4D (known $\rho$)")
+
+ax_d.annotate(
+    "ClaDS & ADS: extinction $\\varepsilon$ prior-sensitive\n" + r"(heterogeneity $\Omega \geq 0.92$ by $n{=}50$)",
+    xy=(148, 0.458), xytext=(44, 0.60),
+    fontsize=6.2, color="#7a4c00", ha="left", va="center",
+    arrowprops=dict(arrowstyle="->", color="#9c6200", lw=0.85),
+)
 
 ax_d.scatter([300], [om_bd2d_ne], marker="o", s=44, color="#117733", edgecolor="black", lw=0.7, zorder=5)
 ax_d.scatter([300], [om_bd2d_ex], marker="*", s=64, color="black", zorder=6)

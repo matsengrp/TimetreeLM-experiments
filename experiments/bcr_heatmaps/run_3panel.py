@@ -75,7 +75,36 @@ def render_figure(npz_path: Path, out_fig: Path, max_rank_inclusive: int = 35, m
         ax.set_xlim(-0.5, R - 0.5)
         ax.set_ylim(R - 0.5, -0.5)
 
+    # Clear in-panel cues in the empty upper-right triangles (j > i)
+    axes[0].text(
+        0.95, 0.93, "Clean baseline\n(recent enriched)",
+        transform=axes[0].transAxes, ha="right", va="top", fontsize=8.4, color="#2b2b2b",
+        bbox=dict(boxstyle="round,pad=0.26", facecolor="#f7f9fc", edgecolor="#c9ced6", lw=0.7),
+    )
+    axes[0].annotate(
+        "", xy=(16, 17), xytext=(24.5, 7.2),
+        arrowprops=dict(arrowstyle="->", color="#b2182b", lw=1.05),
+    )
+
+    axes[1].text(
+        0.95, 0.93, "Sequencing-error\npolytomy trough",
+        transform=axes[1].transAxes, ha="right", va="top", fontsize=8.4, color="#9e1b22", fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.26", facecolor="#fdeaea", edgecolor="#d68a8e", lw=0.75),
+    )
+    axes[1].annotate(
+        "", xy=(10.5, 20.5), xytext=(22.0, 7.2),
+        arrowprops=dict(arrowstyle="->", color="#9e1b22", lw=1.1),
+    )
+
+    axes[2].text(
+        0.95, 0.93, "Artifact removed;\nrecovers Jaffe",
+        transform=axes[2].transAxes, ha="right", va="top", fontsize=8.4, color="#127054", fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.26", facecolor="#e6f5ef", edgecolor="#66b89c", lw=0.75),
+    )
+
     cbar = fig.colorbar(im, ax=axes.ravel().tolist(), fraction=0.022, pad=0.02)
+    cbar.set_ticks([-3, -2, -1, 0, 1, 2, 3])
+    cbar.set_ticklabels(["$-3$", "$-2$", "$-1$", "0 (neutral)", "$+1$", "$+2$", "$+3$"])
     cbar.set_label(r"Neutral deviation $\log(q_\phi / q^{\mathrm{neut}})$")
     out_fig.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_fig, bbox_inches="tight")
