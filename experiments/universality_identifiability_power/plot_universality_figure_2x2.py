@@ -161,7 +161,7 @@ ax_a.set_ylim(0.69, 1.018)
 ax_a.set_xticks([0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.00])
 ax_a.set_yticks([0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.00])
 ax_a.set_xlabel("Exact Stadler NP LRT ROC AUC")
-ax_a.set_ylabel("Frozen TimetreeLM ROC AUC")
+ax_a.set_ylabel("TimetreeLM ROC AUC")
 ax_a.set_title("(a) Near-Exact Neyman\u2013Pearson Ceiling (BD)")
 ax_a.grid(True, alpha=0.5, zorder=0)
 
