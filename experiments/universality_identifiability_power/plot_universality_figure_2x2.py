@@ -42,12 +42,21 @@ a2 = json.loads((SCRATCH / "exp_a2_results.json").read_text())
 c2 = json.loads((SCRATCH / "congruence_2d_profile.json").read_text())
 res = json.loads((SCRATCH / "power_ident_results.json").read_text())
 
-C_TEAL = "#1b9e77"
-C_BLUE = "#4c72b0"
-C_ORANGE = "#d95f02"
-C_PURPLE = "#7570b3"
-C_RED = "#c44e52"
+C_TEAL = "#1b9e77"    # BDEI (and identifiable green accents)
+C_BLUE = "#386cb0"    # ClaDS (consistent across c & d)
+C_ORANGE = "#d95f02"  # ADS (consistent across c & d)
+C_PURPLE = "#7570b3"  # BDSS (consistent across c & d)
+C_CHARCOAL = "#444444"  # Pairwise ClaDS vs. ADS contrast
+C_RED = "#c44e52"     # Non-identifiable congruence floor / axis
 C_GRAY = "#555555"
+
+# Sequential 4-step slate-blue palette for quantitative tip count n in Panel (a)
+SEQ_N = {
+    100: "#9ecae1",
+    200: "#4292c6",
+    350: "#2171b5",
+    500: "#08306b",
+}
 
 plt.rcParams.update({
     "font.family": "sans-serif",
@@ -91,46 +100,70 @@ gs = gridspec.GridSpec(
 )
 
 # -------------------------------------------------------------------------
-# (a) Near-Exact Neyman-Pearson Statistical Ceiling (Exact vs. Neural)
+# (a) Near-Exact Neyman-Pearson Ceiling (BD): y = x Exact-vs.-Neural Parity
 # -------------------------------------------------------------------------
 ax_a = fig.add_subplot(gs[0, 0])
 s2_rows = res["study2_np_efficiency"]["rows"]
-colors_n = {100: C_PURPLE, 200: C_BLUE, 350: C_ORANGE, 500: C_TEAL}
-labels_n = {100: r"$n{=}100$ (unseen size)", 200: r"$n{=}200$", 350: r"$n{=}350$", 500: r"$n{=}500$"}
-markers_n = {100: "^", 200: "s", 350: "D", 500: "o"}
+labels_n = {100: r"$n{=}100$ (unseen)", 200: r"$n{=}200$", 350: r"$n{=}350$", 500: r"$n{=}500$"}
+markers_eta = {0.05: "o", 0.10: "s", 0.15: "D", 0.25: "^"}
+labels_eta = {0.05: r"$\eta{=}5\%$", 0.10: r"$\eta{=}10\%$", 0.15: r"$\eta{=}15\%$", 0.25: r"$\eta{=}25\%$"}
 
-for n_val in [100, 200, 350, 500]:
-    sub = sorted([r for r in s2_rows if r["n_tips"] == n_val], key=lambda x: x["eta"])
-    etas = [r["eta"] * 100 for r in sub]
-    auc_ex = [r["auc_exact"] for r in sub]
-    auc_ne = [r["auc_neural"] for r in sub]
-    ax_a.plot(etas, auc_ex, "-", color=colors_n[n_val], lw=2.0, alpha=0.88, zorder=2)
-    ax_a.plot(etas, auc_ne, ls="none", marker=markers_n[n_val], color=colors_n[n_val],
-              ms=7.0, markerfacecolor="none", markeredgewidth=1.75, zorder=4)
+# Exact ceiling reference line y = x
+diag = np.linspace(0.68, 1.02, 200)
+ax_a.fill_between(diag, diag - 0.01, diag + 0.01, color="#e8f3ee", alpha=0.65, zorder=1)
+ax_a.plot(diag, diag, "--", color="#222222", lw=1.35, zorder=2)
+ax_a.text(0.752, 0.773, r"Exact ceiling ($y = x$)", fontsize=7.0, color="#222222",
+          rotation=30.5, ha="left", va="bottom", fontweight="bold")
 
-color_handles = [
-    Line2D([0], [0], color=colors_n[n_val], lw=1.9, marker=markers_n[n_val], ms=6.2,
-           markerfacecolor="none", markeredgewidth=1.55, label=labels_n[n_val])
-    for n_val in [100, 200, 350, 500]
+for r in s2_rows:
+    n_val = r["n_tips"]
+    eta_val = round(r["eta"], 2)
+    ax_a.scatter(
+        r["auc_exact"],
+        r["auc_neural"],
+        color=SEQ_N[n_val],
+        marker=markers_eta[eta_val],
+        s=52,
+        edgecolor="#1a1a1a",
+        linewidth=0.65,
+        zorder=4,
+    )
+
+# Clean split legends: tip count (sequential colors) & effect size (marker shapes)
+n_handles = [
+    Line2D([0], [0], ls="none", marker="o", ms=6.2, markerfacecolor=SEQ_N[nv],
+           markeredgecolor="#1a1a1a", markeredgewidth=0.6, label=labels_n[nv])
+    for nv in [100, 200, 350, 500]
 ]
-ax_a.legend(handles=color_handles, loc="lower right", ncol=2, fontsize=6.9,
-            frameon=True, framealpha=0.94, borderpad=0.34, handlelength=2.1, columnspacing=1.1)
-ax_a.text(0.97, 0.255,
-          "Solid lines: exact Stadler NP LRT\n"
-          "Open markers: frozen TimetreeLM\n"
-          r"Max $|\Delta\mathrm{AUC}| = 0.004$ ($r = 0.990$" + "\u20130.999)",
-          transform=ax_a.transAxes, fontsize=6.85, va="bottom", ha="right", color="#0d5c45",
+eta_handles = [
+    Line2D([0], [0], ls="none", marker=markers_eta[ev], ms=5.8, markerfacecolor="#cccccc",
+           markeredgecolor="#1a1a1a", markeredgewidth=0.7, label=labels_eta[ev])
+    for ev in [0.05, 0.10, 0.15, 0.25]
+]
+leg_n = ax_a.legend(handles=n_handles, title="Tip count", title_fontsize=6.7,
+                    loc="lower right", bbox_to_anchor=(0.99, 0.01), fontsize=6.5,
+                    frameon=True, framealpha=0.94, borderpad=0.30, handletextpad=0.4)
+ax_a.add_artist(leg_n)
+ax_a.legend(handles=eta_handles, title=r"$R_0$ shift", title_fontsize=6.7,
+            loc="lower right", bbox_to_anchor=(0.68, 0.01), fontsize=6.5,
+            frameon=True, framealpha=0.94, borderpad=0.30, handletextpad=0.4)
+
+ax_a.text(0.03, 0.96,
+          "All 16 $(n, \\eta)$ cells\n"
+          r"Max $|\Delta\mathrm{AUC}| = 0.004$" + "\n"
+          r"$r(\mathrm{LR}_{\mathrm{exact}}, \mathrm{LR}_{\mathrm{neural}}) = 0.990$" + "\u20130.999",
+          transform=ax_a.transAxes, fontsize=6.85, va="top", ha="left", color="#0d5c45",
           linespacing=1.32,
           bbox=dict(boxstyle="round,pad=0.32", fc="#eef8f4", ec=C_TEAL, alpha=0.96, lw=0.85))
 
-ax_a.set_xlim(3.5, 26.5)
-ax_a.set_ylim(0.68, 1.02)
-ax_a.set_xticks([5, 10, 15, 25])
-ax_a.set_xticklabels(["5%", "10%", "15%", "25%"])
-ax_a.set_xlabel(r"$R_0$ shift $\eta = \Delta R_0 / R_0$")
-ax_a.set_ylabel("Likelihood-ratio ROC AUC")
+ax_a.set_xlim(0.69, 1.018)
+ax_a.set_ylim(0.69, 1.018)
+ax_a.set_xticks([0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.00])
+ax_a.set_yticks([0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.00])
+ax_a.set_xlabel("Exact Stadler NP LRT ROC AUC")
+ax_a.set_ylabel("Frozen TimetreeLM ROC AUC")
 ax_a.set_title("(a) Near-Exact Neyman\u2013Pearson Ceiling (BD)")
-ax_a.grid(True, alpha=0.5, zorder=1)
+ax_a.grid(True, alpha=0.5, zorder=0)
 
 # -------------------------------------------------------------------------
 # (b) Local Identifiability Axis: Louca-Pennell Congruence (90-deg prior-box)
@@ -203,7 +236,7 @@ ax_b.set_title("(b) Local Identifiability Axis: BD Congruence")
 ax_b.legend(loc="lower right", fontsize=6.4, frameon=True, framealpha=0.93, borderpad=0.28)
 
 # -------------------------------------------------------------------------
-# (c) Finite-Tree Model-Selection Power Across n (Studies 3 & 4)
+# (c) Amortized Bayesian Power Analysis (shared model palette with Panel d)
 # -------------------------------------------------------------------------
 ax_c = fig.add_subplot(gs[1, 0])
 ns_m = [50, 100, 200, 500]
@@ -215,18 +248,20 @@ cva_t       = [r["acc_timed"]*100 for r in res["study3_macro"]["clads_vs_ads"]]
 ns_v = [200, 350, 500]
 bdss_35_t   = [r["pow_cal05_timed"]*100 for r in res["study4_viral"]["bdss_power"] if abs(r["x_ss"]-3.5)<1e-6]
 
-ax_c.plot(ns_m, clads_045_t, "-o", color=C_TEAL, lw=1.9, ms=5.4, markeredgecolor="white", markeredgewidth=0.5,
+# Global model grammar: ClaDS = Blue squares, ADS = Orange triangles,
+# BDSS = Purple diamonds, ClaDS vs. ADS = Charcoal crosses
+ax_c.plot(ns_m, clads_045_t, "-s", color="#1f4e8c", lw=1.9, ms=5.4, markeredgecolor="white", markeredgewidth=0.5,
           zorder=5, label=r"ClaDS ($\sigma{=}0.45$) vs. CRBD")
-ax_c.plot(ns_m, clads_030_t, "-s", color=C_BLUE, lw=1.8, ms=5.0, markeredgecolor="white", markeredgewidth=0.5,
-          label=r"ClaDS ($\sigma{=}0.30$) vs. CRBD")
-ax_c.plot(ns_m, clads_030_s, "--s", color=C_BLUE, lw=1.25, ms=4.2, alpha=0.78,
-          label=r"ClaDS ($\sigma{=}0.30$, shape only)")
-ax_c.plot(ns_m, ads_065_t, "-^", color=C_ORANGE, lw=1.75, ms=5.4, markeredgecolor="white", markeredgewidth=0.5,
-          label=r"ADS ($\phi_s{=}0.65$) vs. CRBD")
-ax_c.plot(ns_m, cva_t, "-D", color=C_PURPLE, lw=1.65, ms=4.8, markeredgecolor="white", markeredgewidth=0.5,
-          label="ClaDS vs. ADS (2-way acc.)")
-ax_c.plot(ns_v, bdss_35_t, ":v", color=C_RED, lw=1.75, ms=5.2, markeredgecolor="white", markeredgewidth=0.5,
-          label=r"BDSS ($X_{\mathrm{SS}}{=}3.5$) vs. BD")
+ax_c.plot(ns_m, clads_030_t, "-s", color=C_BLUE, lw=1.7, ms=5.0, markerfacecolor="white", markeredgewidth=1.4,
+          zorder=4, label=r"ClaDS ($\sigma{=}0.30$) vs. CRBD")
+ax_c.plot(ns_m, clads_030_s, "--s", color=C_BLUE, lw=1.25, ms=4.5, markerfacecolor="white", markeredgewidth=1.1, alpha=0.82,
+          zorder=3, label=r"ClaDS ($\sigma{=}0.30$, shape only)")
+ax_c.plot(ns_m, ads_065_t, "-^", color=C_ORANGE, lw=1.8, ms=5.5, markeredgecolor="white", markeredgewidth=0.5,
+          zorder=5, label=r"ADS ($\phi_s{=}0.65$) vs. CRBD")
+ax_c.plot(ns_v, bdss_35_t, "-D", color=C_PURPLE, lw=1.75, ms=5.0, markeredgecolor="white", markeredgewidth=0.5,
+          zorder=4, label=r"BDSS ($X_{\mathrm{SS}}{=}3.5$) vs. BD")
+ax_c.plot(ns_m, cva_t, "-.P", color=C_CHARCOAL, lw=1.45, ms=5.0, markeredgecolor="white", markeredgewidth=0.4,
+          zorder=4, label="ClaDS vs. ADS (2-way acc.)")
 
 ax_c.axhline(80, color=C_GRAY, ls=":", lw=0.9, alpha=0.7)
 ax_c.text(508, 77.0, "80% power", fontsize=6.8, color=C_GRAY, ha="right", va="top")
@@ -236,9 +271,9 @@ ax_c.set_ylim(25, 106)
 ax_c.set_xticks([50, 100, 200, 350, 500])
 ax_c.set_xlabel(r"Number of tips $n$")
 ax_c.set_ylabel("Calibrated 5% power / acc. (%)")
-ax_c.set_title("(c) Finite-Tree Model-Selection Power Across $n$")
+ax_c.set_title("(c) Amortized Bayesian Power Analysis")
 ax_c.grid(True, alpha=0.5)
-ax_c.legend(loc="lower right", ncol=1, fontsize=6.7, frameon=True, framealpha=0.94, borderpad=0.32, handlelength=1.8)
+ax_c.legend(loc="lower right", ncol=1, fontsize=6.6, frameon=True, framealpha=0.94, borderpad=0.32, handlelength=1.9)
 
 # -------------------------------------------------------------------------
 # (d) Data-vs.-Prior Precision Across Models (Parag Omega vs. n)
