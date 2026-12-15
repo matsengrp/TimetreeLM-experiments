@@ -68,7 +68,7 @@ def train_and_save(data_dir: Path, out_dir: Path) -> None:
 
     from farmrats2.diagnostics import compute_diagnostic_grids
     from farmrats2.model import FarmratsPointer, PointerConfig
-    from farmrats2.training import TrainConfig, train_pointer_model
+    from farmrats2.training import TrainConfig, evaluate_nll, train_pointer_model
     from farmrats2.tree import newick_to_events
 
     def load_and_train(df: pd.DataFrame, label: str, seed: int) -> tuple:
@@ -89,23 +89,25 @@ def train_and_save(data_dir: Path, out_dir: Path) -> None:
         res = train_pointer_model(
             model,
             train_s,
-            val_data=test_s,
+            val_data=None,
             config=TrainConfig(
                 epochs=40,
                 batch_size=128,
                 lr=3e-3,
                 scheduler="cosine",
-                restore_best=True,
+                restore_best=False,
                 seed=seed,
                 device="cuda",
             ),
         )
+        # No validation set: score the final-epoch model, so the test set never selects a checkpoint.
+        test_nll = evaluate_nll(model, test_s, device="cuda")
         print(
-            f"[{label}] n_total={len(seqs)} (test={len(test_s)}) | best_val={res.best_val_nll:.3f} | {time.perf_counter() - t0:.1f}s",
+            f"[{label}] n_total={len(seqs)} (test={len(test_s)}) | test_nll={test_nll:.3f} | {time.perf_counter() - t0:.1f}s",
             flush=True,
         )
         grids = compute_diagnostic_grids(model.eval(), test_s, batch_size=128)
-        return grids, res.best_val_nll, len(seqs), len(test_s)
+        return grids, test_nll, len(seqs), len(test_s)
 
     df_jaffe = pd.read_csv(data_dir / "wyatt-10x-1p5m_fs-all-UnmutInv_paired-merged_trees_2024-11-22.csv")
     df_tang = pd.read_csv(data_dir / "tang-deepshm-prod-UnmutInv_igh_trees_2024-08-08.csv")
@@ -128,9 +130,9 @@ def train_and_save(data_dir: Path, out_dir: Path) -> None:
         clean_cnt=g_clean.active_counts,
     )
     meta = {
-        "jaffe": {"n_total": nt_j, "n_test": nv_j, "val_nll": nll_j},
-        "tang_PRJNA591804": {"n_total": nt_n, "n_test": nv_n, "val_nll": nll_n},
-        "tang_PRJNA381394": {"n_total": nt_c, "n_test": nv_c, "val_nll": nll_c},
+        "jaffe": {"n_total": nt_j, "n_test": nv_j, "test_nll": nll_j},
+        "tang_PRJNA591804": {"n_total": nt_n, "n_test": nv_n, "test_nll": nll_n},
+        "tang_PRJNA381394": {"n_total": nt_c, "n_test": nv_c, "test_nll": nll_c},
     }
     (out_dir / "bcr_3panel_meta.json").write_text(json.dumps(meta, indent=2))
 

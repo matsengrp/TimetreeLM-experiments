@@ -6,13 +6,26 @@
     "max_n": 50,
     "results": [
       {
+        "model": "xf_shared_shared_vt_lex",
+        "n_params": 58849,
+        "train_nll": 8.6901,
+        "test_nll": 8.9844,
+        "time_s": 979.2
+      },
+      {
+        "model": "xf_binary_vt_lex",
+        "n_params": 6609,
+        "train_nll": 9.2555,
+        "test_nll": 9.2728,
+        "time_s": 965.13
+      },
+      {
         "model": "farmrats_pointer_d64_L3",
         "n_params": 167746,
         "init_test_nll": 9.8533,
-        "train_nll": 8.4331,
-        "test_nll": 8.4965,
-        "best_val_nll": 8.4965,
-        "time_s": 128.76
+        "train_nll": 8.1342,
+        "test_nll": 8.5842,
+        "time_s": 117.21
       }
     ]
   },
@@ -23,13 +36,26 @@
     "max_n": 50,
     "results": [
       {
+        "model": "xf_shared_shared_vt_lex",
+        "n_params": 58849,
+        "train_nll": 9.0792,
+        "test_nll": 9.2967,
+        "time_s": 2334.3
+      },
+      {
+        "model": "xf_binary_vt_lex",
+        "n_params": 6609,
+        "train_nll": 9.922,
+        "test_nll": 9.9732,
+        "time_s": 2307.01
+      },
+      {
         "model": "farmrats_pointer_d64_L3",
         "n_params": 167746,
         "init_test_nll": 11.0604,
-        "train_nll": 8.5708,
-        "test_nll": 8.8064,
-        "best_val_nll": 8.8064,
-        "time_s": 344.5
+        "train_nll": 8.3776,
+        "test_nll": 8.8457,
+        "time_s": 195.98
       }
     ]
   }
