@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generate publication-ready zero-gap 2x2 main-text Figure 4 (Option B):
+"""Generate publication-ready zero-gap 2x2 main-text Figure 6:
   figures/universality_identifiability_power.pdf
-and compact Supplementary Figure S8 (Study 2 exact Neyman-Pearson efficiency):
-  figures/np_efficiency_supp.pdf
+and 1x2 Supplementary Figure (Propositions S2-S4 expressivity bounds):
+  figures/expressivity_bounds_supp.pdf
 """
 import argparse
 import json
@@ -13,12 +13,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 from matplotlib.lines import Line2D
-from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 
 EXP_REPO_ROOT = Path(__file__).resolve().parents[2]
 RESULTS_DIR = EXP_REPO_ROOT / "results" / "universality_identifiability_power"
 
-_parser = argparse.ArgumentParser(description="Generate Figure 4 and Supplementary Figure S8.")
+_parser = argparse.ArgumentParser(description="Generate Figure 6 and Supplementary Expressivity Bounds Figure.")
 _parser.add_argument(
     "--results-dir",
     type=Path,
@@ -36,7 +35,7 @@ _args.out_dir.mkdir(parents=True, exist_ok=True)
 
 SCRATCH = _args.results_dir
 OUT_MAIN = _args.out_dir / "universality_identifiability_power.pdf"
-OUT_SUPP = _args.out_dir / "np_efficiency_supp.pdf"
+OUT_SUPP = _args.out_dir / "expressivity_bounds_supp.pdf"
 
 a1b = json.loads((SCRATCH / "exp_a1b_results.json").read_text())
 a2 = json.loads((SCRATCH / "exp_a2_results.json").read_text())
@@ -92,61 +91,43 @@ gs = gridspec.GridSpec(
 )
 
 # -------------------------------------------------------------------------
-# (a) Expressivity Bounds: Rank Floor & Timing MoG
+# (a) Near-Exact Neyman-Pearson Statistical Ceiling (Exact vs. Neural)
 # -------------------------------------------------------------------------
 ax_a = fig.add_subplot(gs[0, 0])
-dkeys = [r["d_key"] for r in a1b["rows"] if r["d_key"] <= 8]
-kls = [max(0.0, r["bilinear_opt_kl"]) for r in a1b["rows"] if r["d_key"] <= 8]
+s2_rows = res["study2_np_efficiency"]["rows"]
+colors_n = {100: C_PURPLE, 200: C_BLUE, 350: C_ORANGE, 500: C_TEAL}
+labels_n = {100: r"$n{=}100$ (OOD)", 200: r"$n{=}200$", 350: r"$n{=}350$", 500: r"$n{=}500$"}
+markers_n = {100: "^", 200: "s", 350: "D", 500: "o"}
 
-ax_a.axvspan(0.6, 7.0, color="#fdebe3", alpha=0.55, zorder=0)
-ax_a.axvspan(7.0, 8.6, color="#e6f5ef", alpha=0.65, zorder=0)
-ax_a.axvline(7.0, color=C_TEAL, ls="--", lw=1.1, zorder=2)
+for n_val in [100, 200, 350, 500]:
+    sub = sorted([r for r in s2_rows if r["n_tips"] == n_val], key=lambda x: x["eta"])
+    etas = [r["eta"] * 100 for r in sub]
+    auc_ex = [r["auc_exact"] for r in sub]
+    auc_ne = [r["auc_neural"] for r in sub]
+    ax_a.plot(etas, auc_ex, "-", color=colors_n[n_val], lw=1.8, alpha=0.88, zorder=2)
+    ax_a.plot(etas, auc_ne, ls="none", marker=markers_n[n_val], color=colors_n[n_val],
+              ms=5.8, markeredgecolor="white", markeredgewidth=0.6, zorder=4, label=labels_n[n_val])
 
-ax_a.plot(dkeys, kls, "-o", color=C_ORANGE, lw=2.0, ms=5.6,
-          markeredgecolor="white", markeredgewidth=0.6, zorder=4)
-ax_a.axhline(a1b["kl_unif"], color=C_GRAY, ls=":", lw=1.0, zorder=2)
-ax_a.text(0.75, a1b["kl_unif"] + 0.018, r"Neutral baseline $\mathrm{KL}(P^* \| \mathrm{Unif}) = 0.64$",
-          fontsize=7.0, color=C_GRAY)
+style_handles = [
+    Line2D([0], [0], color=C_GRAY, lw=1.8, label="Exact Stadler NP LRT"),
+    Line2D([0], [0], color=C_GRAY, ls="none", marker="o", ms=5.2, markeredgecolor="white", label="Frozen TimetreeLM"),
+]
+h_n, _ = ax_a.get_legend_handles_labels()
+ax_a.legend(handles=h_n + style_handles, loc="lower right", ncol=2, fontsize=6.7,
+            frameon=True, framealpha=0.94, borderpad=0.32, handlelength=1.7, columnspacing=1.0)
+ax_a.text(0.97, 0.36,
+          r"Max $|\Delta\mathrm{AUC}| = 0.004$" + "\n" + r"$r(\mathrm{LR}_{\mathrm{exact}}, \mathrm{LR}_{\mathrm{neural}}) = 0.990$" + "\u20130.999",
+          transform=ax_a.transAxes, fontsize=7.0, va="bottom", ha="right", color="#0d5c45",
+          bbox=dict(boxstyle="round,pad=0.28", fc="#eef8f4", ec=C_TEAL, alpha=0.95, lw=0.8))
 
-ax_a.text(3.2, 0.035, "Rank-obstructed\n(Prop. S3)", fontsize=7.5, color="#a64300",
-          ha="center", va="bottom", fontweight="bold")
-ax_a.text(7.78, 0.035, "Exact\n(Prop. S2)", fontsize=7.4, color="#127054",
-          ha="center", va="bottom", fontweight="bold")
-ax_a.annotate(r"$d_{\mathrm{key}} = K_{\mathrm{par}}{-}1$",
-              xy=(7.0, 0.0), xytext=(5.85, 0.135),
-              fontsize=7.3, color="#127054", ha="center",
-              arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=0.95))
-
-ax_a.set_xlim(0.6, 8.6)
-ax_a.set_ylim(-0.03, 0.74)
-ax_a.set_xticks(range(1, 9))
-ax_a.set_xlabel(r"Pointer key dimension $d_{\mathrm{key}}$")
-ax_a.set_ylabel("Irreducible KL gap (nats)")
-ax_a.set_title("(a) Expressivity Bounds: Rank Floor & Timing Mixture")
+ax_a.set_xlim(3.5, 26.5)
+ax_a.set_ylim(0.68, 1.02)
+ax_a.set_xticks([5, 10, 15, 25])
+ax_a.set_xticklabels(["5%", "10%", "15%", "25%"])
+ax_a.set_xlabel(r"$R_0$ shift $\eta = \Delta R_0 / R_0$")
+ax_a.set_ylabel("Likelihood-ratio ROC AUC")
+ax_a.set_title("(a) Near-Exact Neyman\u2013Pearson Ceiling (BD)")
 ax_a.grid(True, alpha=0.5, zorder=1)
-
-# Inset: Waiting-time Gaussian-mixture KL vs K_m (Prop. S4)
-ax_ins = inset_axes(ax_a, width="49%", height="44%", loc="upper right",
-                    bbox_to_anchor=(-0.02, -0.17, 1.0, 1.0), bbox_transform=ax_a.transAxes)
-kms = [1, 2, 4, 8, 16, 40]
-y_yule = [a2["Weibull(phi=1.00) [Yule]"][str(k)] for k in kms]
-y_bim = [a2["Bimodal(5x/0.2x Exp)"][str(k)] for k in kms]
-ax_ins.semilogy(kms, y_yule, "-o", color=C_BLUE, lw=1.35, ms=3.5, label=r"Weibull ($\forall\phi_s$)")
-ax_ins.semilogy(kms, y_bim, "-s", color=C_PURPLE, lw=1.35, ms=3.2, label="Bimodal Exp")
-ax_ins.axvline(8, color=C_GRAY, ls="--", lw=0.85, alpha=0.8)
-ax_ins.text(9.0, 4.0e-2, r"$K_m{=}8$" + "\n" + r"($7{\times}10^{-5}$)", fontsize=6.3, color=C_GRAY, va="top")
-ax_ins.set_xscale("log", base=2)
-ax_ins.set_xticks([1, 2, 4, 8, 16, 40])
-ax_ins.set_xticklabels(["1", "2", "4", "8", "16", "40"], fontsize=6.4)
-ax_ins.set_yticks([1e-5, 1e-3, 1e-1])
-ax_ins.tick_params(axis="y", labelsize=6.4)
-ax_ins.set_ylim(2.5e-6, 0.25)
-ax_ins.set_xlabel(r"Mixture size $K_m$", fontsize=6.6, labelpad=1.5)
-ax_ins.set_ylabel("Timing KL", fontsize=6.6, labelpad=1.5)
-ax_ins.set_title("Waiting-time KL (Prop. S4)", fontsize=6.9, pad=2.5)
-ax_ins.set_facecolor("white")
-ax_ins.grid(True, which="major", alpha=0.45)
-ax_ins.legend(loc="lower left", fontsize=6.1, frameon=True, framealpha=0.92, borderpad=0.25, handlelength=1.4)
 
 # -------------------------------------------------------------------------
 # (b) Local Identifiability Axis: Louca-Pennell Congruence (90-deg prior-box)
@@ -167,7 +148,7 @@ crho = np.array(c2["cong_curve_rho"])
 cr0 = np.array(c2["cong_curve_r0"])
 mask_c = (crho >= rho_g.min()) & (crho <= rho_g.max()) & (cr0 >= 1.38) & (cr0 <= 4.18)
 ax_b.plot(crho[mask_c], cr0[mask_c], "--", color="#111111", lw=1.7, zorder=4,
-          label=r"Exact Louca–Pennell curve $\mathcal{C}$")
+          label=r"Exact Stadler curve $\mathcal{C}$")
 
 rho0, r00 = 0.25, 2.5
 ax_b.scatter([rho0], [r00], marker="*", s=120, color=C_ORANGE, edgecolor="black",
@@ -215,7 +196,7 @@ ax_b.set_anchor("W")  # Left-align plot box in column so zero gully between (a) 
 
 ax_b.set_xlabel(r"Sampling probability $\rho$")
 ax_b.set_ylabel(r"Basic reproduction number $R_0$")
-ax_b.set_title("(b) Local Identifiability Axis: Louca–Pennell")
+ax_b.set_title("(b) Local Identifiability Axis: BD Congruence")
 ax_b.legend(loc="lower right", fontsize=6.4, frameon=True, framealpha=0.93, borderpad=0.28)
 
 # -------------------------------------------------------------------------
@@ -331,55 +312,62 @@ plt.close(fig)
 print(f"Saved {OUT_MAIN}")
 
 # =========================================================================
-# SUPPLEMENTARY FIGURE S8: Exact Neyman-Pearson Efficiency (Study 2, all 4 n)
+# SUPPLEMENTARY FIGURE: Expressivity Bounds (Props. S2-S4)
+# (a) Pointer-key rank phase transition & (b) Waiting-time Gaussian-mixture KL
 # =========================================================================
-fig_s, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.8, 3.3), gridspec_kw=dict(wspace=0.28))
-s2_rows = res["study2_np_efficiency"]["rows"]
-colors_n = {100: C_PURPLE, 200: C_BLUE, 350: C_ORANGE, 500: C_TEAL}
-labels_n = {100: r"$n{=}100$ (OOD)", 200: r"$n{=}200$", 350: r"$n{=}350$", 500: r"$n{=}500$"}
-markers_n = {100: "^", 200: "s", 350: "D", 500: "o"}
+fig_s, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.2, 3.45), gridspec_kw=dict(wspace=0.26))
 
-for n_val in [100, 200, 350, 500]:
-    sub = sorted([r for r in s2_rows if r["n_tips"] == n_val], key=lambda x: x["eta"])
-    etas = [r["eta"] * 100 for r in sub]
-    p_ex = [r["pow05_exact"] * 100 for r in sub]
-    p_ne = [r["pow05_neural"] * 100 for r in sub]
-    auc_ex = [r["auc_exact"] for r in sub]
-    auc_ne = [r["auc_neural"] for r in sub]
-    ax1.plot(etas, p_ex, "-", color=colors_n[n_val], lw=1.6, alpha=0.85, zorder=2)
-    ax1.plot(etas, p_ne, ls="none", marker=markers_n[n_val], color=colors_n[n_val],
-             ms=5.6, markeredgecolor="white", markeredgewidth=0.6, zorder=4, label=labels_n[n_val])
-    ax2.plot(etas, auc_ex, "-", color=colors_n[n_val], lw=1.6, alpha=0.85, zorder=2)
-    ax2.plot(etas, auc_ne, ls="none", marker=markers_n[n_val], color=colors_n[n_val],
-             ms=5.6, markeredgecolor="white", markeredgewidth=0.6, zorder=4)
+# (a) Pointer-key rank floor (Props. S2 & S3)
+dkeys = [r["d_key"] for r in a1b["rows"] if r["d_key"] <= 8]
+kls = [max(0.0, r["bilinear_opt_kl"]) for r in a1b["rows"] if r["d_key"] <= 8]
+ax1.axvspan(0.6, 7.0, color="#fdebe3", alpha=0.55, zorder=0)
+ax1.axvspan(7.0, 8.6, color="#e6f5ef", alpha=0.65, zorder=0)
+ax1.axvline(7.0, color=C_TEAL, ls="--", lw=1.15, zorder=2)
+ax1.plot(dkeys, kls, "-o", color=C_ORANGE, lw=2.0, ms=5.8,
+         markeredgecolor="white", markeredgewidth=0.6, zorder=4)
+ax1.axhline(a1b["kl_unif"], color=C_GRAY, ls=":", lw=1.0, zorder=2)
+ax1.text(0.8, a1b["kl_unif"] + 0.018, r"Neutral baseline $\mathrm{KL}(P^* \| \mathrm{Unif}) = 0.64$",
+         fontsize=7.3, color=C_GRAY)
+ax1.text(3.4, 0.04, "Rank-obstructed\n(Prop. S3)", fontsize=8.0, color="#a64300",
+         ha="center", va="bottom", fontweight="bold")
+ax1.text(7.8, 0.04, "Exact\n(Prop. S2)", fontsize=7.8, color="#127054",
+         ha="center", va="bottom", fontweight="bold")
+ax1.annotate(r"$d_{\mathrm{key}} = K_{\mathrm{par}}{-}1$",
+             xy=(7.0, 0.0), xytext=(5.6, 0.16),
+             fontsize=7.8, color="#127054", ha="center",
+             arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=1.0))
+ax1.set_xlim(0.6, 8.6)
+ax1.set_ylim(-0.03, 0.74)
+ax1.set_xticks(range(1, 9))
+ax1.set_xlabel(r"Pointer key dimension $d_{\mathrm{key}}$")
+ax1.set_ylabel("Irreducible KL gap (nats)")
+ax1.set_title("(a) Pointer-Key Rank Phase Transition ($K_{\\mathrm{par}}=8$)")
+ax1.grid(True, alpha=0.5, zorder=1)
 
-style_handles = [
-    Line2D([0], [0], color=C_GRAY, lw=1.6, label="Exact Stadler NP LRT"),
-    Line2D([0], [0], color=C_GRAY, ls="none", marker="o", ms=5.0, markeredgecolor="white", label="Frozen TimetreeLM"),
-]
-h_n, l_n = ax1.get_legend_handles_labels()
-ax1.legend(handles=h_n + style_handles, loc="lower right", fontsize=6.8, frameon=True, framealpha=0.93)
-ax1.set_xlim(3.5, 26.5)
-ax1.set_ylim(0, 106)
-ax1.set_xticks([5, 10, 15, 25])
-ax1.set_xticklabels(["5%", "10%", "15%", "25%"])
-ax1.set_xlabel(r"$R_0$ shift $\eta = \Delta R_0 / R_0$")
-ax1.set_ylabel("Power at 5% FPR (%)")
-ax1.set_title("(a) Power at 5% FPR (Exact vs. Neural)")
-ax1.grid(True, alpha=0.5)
-
-ax2.text(0.96, 0.06,
-         r"Max $|\Delta\mathrm{AUC}| = 0.004$" + "\n" + r"$r(\mathrm{LR}_{\mathrm{exact}}, \mathrm{LR}_{\mathrm{neural}}) = 0.990$" + "–0.999",
-         transform=ax2.transAxes, fontsize=7.2, va="bottom", ha="right",
-         bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="#aaaaaa", alpha=0.94, lw=0.75))
-ax2.set_xlim(3.5, 26.5)
-ax2.set_ylim(0.68, 1.02)
-ax2.set_xticks([5, 10, 15, 25])
-ax2.set_xticklabels(["5%", "10%", "15%", "25%"])
-ax2.set_xlabel(r"$R_0$ shift $\eta = \Delta R_0 / R_0$")
-ax2.set_ylabel("ROC AUC")
-ax2.set_title(r"(b) ROC AUC Across All 16 $(n, \eta)$ Cells")
-ax2.grid(True, alpha=0.5)
+# (b) Waiting-time Gaussian-mixture KL vs K_m (Prop. S4)
+kms = [1, 2, 4, 8, 16, 40]
+y_yule = [a2["Weibull(phi=1.00) [Yule]"][str(k)] for k in kms]
+y_bim = [a2["Bimodal(5x/0.2x Exp)"][str(k)] for k in kms]
+ax2.semilogy(kms, y_yule, "-o", color=C_BLUE, lw=2.0, ms=5.6, markeredgecolor="white",
+             markeredgewidth=0.5, label=r"Weibull ($\forall\phi_s$, incl. Yule & ADS)")
+ax2.semilogy(kms, y_bim, "-s", color=C_PURPLE, lw=2.0, ms=5.2, markeredgecolor="white",
+             markeredgewidth=0.5, label="Bimodal exponential mixture")
+ax2.axvline(8, color=C_GRAY, ls="--", lw=1.0, alpha=0.85)
+ax2.axvline(40, color=C_TEAL, ls=":", lw=1.0, alpha=0.85)
+ax2.text(8.5, 4.5e-2, r"Default $K_m{=}8$" + "\n" + r"($\leq 1.3{\times}10^{-4}$ nats)",
+         fontsize=7.3, color=C_GRAY, va="top")
+ax2.text(35.0, 4.5e-3, "5-member\nensemble\n($K_m{=}40$)",
+         fontsize=7.0, color="#127054", ha="right", va="top")
+ax2.set_xscale("log", base=2)
+ax2.set_xticks([1, 2, 4, 8, 16, 40])
+ax2.set_xticklabels(["1", "2", "4", "8", "16", "40"])
+ax2.set_yticks([1e-5, 1e-4, 1e-3, 1e-2, 1e-1])
+ax2.set_ylim(2.5e-6, 0.25)
+ax2.set_xlabel(r"Gaussian mixture components $K_m$")
+ax2.set_ylabel("Waiting-time KL per interval (nats)")
+ax2.set_title("(b) Waiting-Time Mixture Accuracy (Prop. S4)")
+ax2.grid(True, which="major", alpha=0.5)
+ax2.legend(loc="lower left", fontsize=7.3, frameon=True, framealpha=0.94, borderpad=0.32)
 
 fig_s.savefig(OUT_SUPP, bbox_inches="tight", dpi=300)
 plt.close(fig_s)
