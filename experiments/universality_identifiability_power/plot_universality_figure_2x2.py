@@ -96,7 +96,7 @@ gs = gridspec.GridSpec(
 ax_a = fig.add_subplot(gs[0, 0])
 s2_rows = res["study2_np_efficiency"]["rows"]
 colors_n = {100: C_PURPLE, 200: C_BLUE, 350: C_ORANGE, 500: C_TEAL}
-labels_n = {100: r"$n{=}100$ (OOD)", 200: r"$n{=}200$", 350: r"$n{=}350$", 500: r"$n{=}500$"}
+labels_n = {100: r"$n{=}100$ (unseen size)", 200: r"$n{=}200$", 350: r"$n{=}350$", 500: r"$n{=}500$"}
 markers_n = {100: "^", 200: "s", 350: "D", 500: "o"}
 
 for n_val in [100, 200, 350, 500]:
@@ -104,21 +104,24 @@ for n_val in [100, 200, 350, 500]:
     etas = [r["eta"] * 100 for r in sub]
     auc_ex = [r["auc_exact"] for r in sub]
     auc_ne = [r["auc_neural"] for r in sub]
-    ax_a.plot(etas, auc_ex, "-", color=colors_n[n_val], lw=1.8, alpha=0.88, zorder=2)
+    ax_a.plot(etas, auc_ex, "-", color=colors_n[n_val], lw=2.0, alpha=0.88, zorder=2)
     ax_a.plot(etas, auc_ne, ls="none", marker=markers_n[n_val], color=colors_n[n_val],
-              ms=5.8, markeredgecolor="white", markeredgewidth=0.6, zorder=4, label=labels_n[n_val])
+              ms=7.0, markerfacecolor="none", markeredgewidth=1.75, zorder=4)
 
-style_handles = [
-    Line2D([0], [0], color=C_GRAY, lw=1.8, label="Exact Stadler NP LRT"),
-    Line2D([0], [0], color=C_GRAY, ls="none", marker="o", ms=5.2, markeredgecolor="white", label="Frozen TimetreeLM"),
+color_handles = [
+    Line2D([0], [0], color=colors_n[n_val], lw=1.9, marker=markers_n[n_val], ms=6.2,
+           markerfacecolor="none", markeredgewidth=1.55, label=labels_n[n_val])
+    for n_val in [100, 200, 350, 500]
 ]
-h_n, _ = ax_a.get_legend_handles_labels()
-ax_a.legend(handles=h_n + style_handles, loc="lower right", ncol=2, fontsize=6.7,
-            frameon=True, framealpha=0.94, borderpad=0.32, handlelength=1.7, columnspacing=1.0)
-ax_a.text(0.97, 0.36,
-          r"Max $|\Delta\mathrm{AUC}| = 0.004$" + "\n" + r"$r(\mathrm{LR}_{\mathrm{exact}}, \mathrm{LR}_{\mathrm{neural}}) = 0.990$" + "\u20130.999",
-          transform=ax_a.transAxes, fontsize=7.0, va="bottom", ha="right", color="#0d5c45",
-          bbox=dict(boxstyle="round,pad=0.28", fc="#eef8f4", ec=C_TEAL, alpha=0.95, lw=0.8))
+ax_a.legend(handles=color_handles, loc="lower right", ncol=2, fontsize=6.9,
+            frameon=True, framealpha=0.94, borderpad=0.34, handlelength=2.1, columnspacing=1.1)
+ax_a.text(0.97, 0.255,
+          "Solid lines: exact Stadler NP LRT\n"
+          "Open markers: frozen TimetreeLM\n"
+          r"Max $|\Delta\mathrm{AUC}| = 0.004$ ($r = 0.990$" + "\u20130.999)",
+          transform=ax_a.transAxes, fontsize=6.85, va="bottom", ha="right", color="#0d5c45",
+          linespacing=1.32,
+          bbox=dict(boxstyle="round,pad=0.32", fc="#eef8f4", ec=C_TEAL, alpha=0.96, lw=0.85))
 
 ax_a.set_xlim(3.5, 26.5)
 ax_a.set_ylim(0.68, 1.02)
