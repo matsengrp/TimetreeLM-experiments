@@ -292,7 +292,7 @@ ax_d.set_ylim(-0.04, 1.06)
 ax_d.set_xticks([50, 100, 200, 350, 500])
 ax_d.set_xlabel(r"Number of tips $n$")
 ax_d.set_ylabel(r"Information Ratio $\Omega(\theta)$")
-ax_d.set_title("(d) Data-vs.-Prior Precision Across Models")
+ax_d.set_title("(d) Neural Fisher Identifiability Audit")
 ax_d.grid(True, alpha=0.45, zorder=1)
 ax_d.legend(loc="lower right", bbox_to_anchor=(0.99, 0.21), fontsize=6.2,
             frameon=True, framealpha=0.94, borderpad=0.28, handlelength=1.6)
