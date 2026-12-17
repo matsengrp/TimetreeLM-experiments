@@ -37,7 +37,7 @@ from run_zurich_and_calibration_ais import (
     load_viral_ensembles,
     sobol_in_box,
 )
-from farmrats2.timetree import newick_to_timetree
+from timetreelm.timetree import newick_to_timetree
 
 OUT_JSON = RESULTS_DIR / "remaining_bdei_bdss_ais_fp32.json"
 

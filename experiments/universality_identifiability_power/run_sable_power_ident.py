@@ -1,7 +1,7 @@
 """Comprehensive fp32 Power, Neyman-Pearson Efficiency, Louca-Pennell Congruence & Parag-Omega Study.
 
 Runs strictly in fp32 (amp=False) on frozen 5-member TimetreeLM ensembles on sable GPU 1,
-without touching ~/re/farmrats2 working tree or f2-audit's directories/GPUs.
+without touching ~/re/TimetreeLM working tree or f2-audit's directories/GPUs.
 
 Studies:
   1. Louca-Pennell exact 1D congruence ridge & 3x3 neural Fisher nullspace + Parag Omega on frozen BD.
@@ -25,21 +25,21 @@ import numpy as np
 import torch
 from scipy.stats import qmc
 
-# Import farmrats2 strictly read-only from FARMRATS2_ROOT (default ~/re/farmrats2)
+# Import farmrats2 strictly read-only from FARMRATS2_ROOT (default ~/re/TimetreeLM)
 EXP_REPO_ROOT = Path(__file__).resolve().parents[2]
-REPO_ROOT = Path(os.environ.get("FARMRATS2_ROOT", str(Path.home() / "re" / "farmrats2")))
+REPO_ROOT = Path(os.environ.get("TIMETREELM_ROOT", os.environ.get("FARMRATS2_ROOT", str(Path.home() / "re" / "TimetreeLM"))))
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
-from farmrats2.conditional import EnsembleConditionalPointer
-from farmrats2.events import neutral_joint_log_prob
-from farmrats2.macroevolution import (
+from timetreelm.conditional import EnsembleConditionalPointer
+from timetreelm.events import neutral_joint_log_prob
+from timetreelm.macroevolution import (
     colless_index,
     simulate_ads,
     simulate_clads,
     simulate_crbd,
 )
-from farmrats2.phylodynamics import (
+from timetreelm.phylodynamics import (
     PHYLODEEP_FRACTION_SS_BOUNDS,
     PHYLODEEP_INCUBATION_RATIO_BOUNDS,
     PHYLODEEP_INFECTIOUS_PERIOD_BOUNDS,
@@ -51,20 +51,20 @@ from farmrats2.phylodynamics import (
     simulate_bdei,
     simulate_bdss,
 )
-from farmrats2.sbi import load_conditional_checkpoint
-from farmrats2.timetree import (
+from timetreelm.sbi import load_conditional_checkpoint
+from timetreelm.timetree import (
     Timetree,
     collate_timetrees,
     prepare_timetree_example,
     simulated_to_timetree,
 )
-from farmrats2.timetree_model import (
+from timetreelm.timetree_model import (
     EnsembleTimingDecoder,
     ShapeFirstTimetreeModel,
     load_timing_checkpoint,
     nested_fisher_decomposition,
 )
-from farmrats2.tokenizer import collate_events, prepare_event_example
+from timetreelm.tokenizer import collate_events, prepare_event_example
 
 MACRO_BASE = REPO_ROOT / "results/macroevolution_trophy_a_sable/checkpoints"
 ADS_BASE = REPO_ROOT / "results/macroevolution_ads_sable/checkpoints"

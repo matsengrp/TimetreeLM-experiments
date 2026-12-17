@@ -1,7 +1,7 @@
 # Empirical Zurich HIV-1 MSM Cluster and `fp32` Student-$t_5$ AIS Multi-$K$ Calibration
 
 - **`farmrats2` commit:** `5fbff5f` (read-only frozen viral checkpoints in `results/phylodeep_track_b_sable`, evaluated in `float32`).
-- **Status:** Exploratory / diagnostic benchmark archived for reproducibility. The unified production viral integrator (group-adaptive $\log\tau$ + `float32` box refinement matching PR `#1`, covering Table 1, `B2` pooling, and Zurich HIV-1 under a single committed integrator) is tracked in `matsengrp/farmrats2#2`.
+- **Status:** Exploratory / diagnostic benchmark archived for reproducibility. The unified production viral integrator (group-adaptive $\log\tau$ + `float32` box refinement matching PR `#1`, covering Table 1, `B2` pooling, and Zurich HIV-1 under a single committed integrator) is tracked in `matsengrp/TimetreeLM#2`.
 
 ## Scripts and Results
 

@@ -3,7 +3,7 @@
 Part 2: Timed CI coverage diagnosis & LOGO likelihood-tempering calibration across K in {1, 5, 20} in fp32
         using exact truncated Student-t5 Adaptive Importance Sampling (high ESS even in 3D/4D at K=20!).
 
-Read-only on ~/re/farmrats2 frozen published viral checkpoints.
+Read-only on ~/re/TimetreeLM frozen published viral checkpoints.
 """
 from __future__ import annotations
 
@@ -27,12 +27,12 @@ from scipy.stats import qmc
 torch.set_num_threads(4)
 
 EXP_REPO_ROOT = Path(__file__).resolve().parents[2]
-REPO = Path(os.environ.get("FARMRATS2_ROOT", str(Path.home() / "re" / "farmrats2")))
+REPO = Path(os.environ.get("TIMETREELM_ROOT", os.environ.get("FARMRATS2_ROOT", str(Path.home() / "re" / "TimetreeLM"))))
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(REPO))
 
-from farmrats2.conditional import EnsembleConditionalPointer
-from farmrats2.phylodynamics import (
+from timetreelm.conditional import EnsembleConditionalPointer
+from timetreelm.phylodynamics import (
     PHYLODEEP_FRACTION_SS_BOUNDS,
     PHYLODEEP_INCUBATION_RATIO_BOUNDS,
     PHYLODEEP_R0_BOUNDS,
@@ -40,16 +40,16 @@ from farmrats2.phylodynamics import (
     bd_prob_reach_n,
     bd_unlabeled_timetree_log_density,
 )
-from farmrats2.sbi import load_conditional_checkpoint
-from farmrats2.timetree import Timetree, newick_to_timetree, parse_newick
-from farmrats2.timetree_model import (
+from timetreelm.sbi import load_conditional_checkpoint
+from timetreelm.timetree import Timetree, newick_to_timetree, parse_newick
+from timetreelm.timetree_model import (
     EnsembleTimingDecoder,
     ShapeFirstTimetreeModel,
     collate_timetrees,
     load_timing_checkpoint,
     prepare_timetree_example,
 )
-from farmrats2.tokenizer import collate_events, prepare_event_example
+from timetreelm.tokenizer import collate_events, prepare_event_example
 
 RESULTS_DIR = EXP_REPO_ROOT / "results" / "zurich_and_ais_calibration"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)

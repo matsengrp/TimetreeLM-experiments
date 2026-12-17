@@ -35,7 +35,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 _here = Path(__file__).resolve()
-EXP_REPO_ROOT = _here.parents[2] if len(_here.parents) > 2 else Path.home() / "re" / "timetreelm-experiments"
+EXP_REPO_ROOT = _here.parents[2] if len(_here.parents) > 2 else Path.home() / "re" / "TimetreeLM-experiments"
 DEFAULT_OUT_DIR = EXP_REPO_ROOT / "results" / "mechanistic_fingerprints"
 DEFAULT_FIG_PATH = (
     EXP_REPO_ROOT.parent.parent / "writing" / "farmrats2-tex" / "figures" / "mechanistic_fingerprints.pdf"
@@ -64,16 +64,16 @@ ARIAL_RC = {
 def run_computation(out_dir: Path, n_trees: int = 100, n_tips: int = 200, n_bins: int = 36) -> None:
     import torch
 
-    repo_root = Path(os.environ.get("FARMRATS2_ROOT", str(Path.home() / "re" / "farmrats2")))
+    repo_root = Path(os.environ.get("TIMETREELM_ROOT", os.environ.get("FARMRATS2_ROOT", str(Path.home() / "re" / "TimetreeLM"))))
     sys.path.insert(0, str(repo_root / "src"))
     sys.path.insert(0, str(repo_root))
 
-    from farmrats2.conditional import EnsembleConditionalPointer
-    from farmrats2.macroevolution import colless_index, simulate_clads
-    from farmrats2.phylodynamics import simulate_bd, simulate_bdss
-    from farmrats2.sbi import load_conditional_checkpoint
-    from farmrats2.timetree import simulated_to_timetree
-    from farmrats2.tokenizer import collate_events
+    from timetreelm.conditional import EnsembleConditionalPointer
+    from timetreelm.macroevolution import colless_index, simulate_clads
+    from timetreelm.phylodynamics import simulate_bd, simulate_bdss
+    from timetreelm.sbi import load_conditional_checkpoint
+    from timetreelm.timetree import simulated_to_timetree
+    from timetreelm.tokenizer import collate_events
 
     viral_base = repo_root / "results/phylodeep_track_a_sable/checkpoints"
     macro_base = repo_root / "results/macroevolution_trophy_a_sable/checkpoints"

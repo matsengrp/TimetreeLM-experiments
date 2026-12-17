@@ -12,9 +12,9 @@ Evaluates the frozen 5-member viral `TimetreeLM` ensembles (`BD`, `BDEI`, `BDSS`
 ## Reproduction
 
 ```bash
-FARMRATS2_ROOT=~/re/farmrats2 python experiments/zurich_hiv1/run_zurich_hiv1.py \
-  --track-a-dir ~/re/farmrats2/results/phylodeep_track_a_sable \
-  --track-b-dir ~/re/farmrats2/results/phylodeep_track_b_sable \
+FARMRATS2_ROOT=~/re/TimetreeLM python experiments/zurich_hiv1/run_zurich_hiv1.py \
+  --track-a-dir ~/re/TimetreeLM/results/phylodeep_track_a_sable \
+  --track-b-dir ~/re/TimetreeLM/results/phylodeep_track_b_sable \
   --out results/zurich_hiv1/zurich_hiv1_summary.json
 ```
 

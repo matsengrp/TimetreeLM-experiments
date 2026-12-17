@@ -16,16 +16,16 @@ import numpy as np
 import torch
 
 EXP_REPO_ROOT = Path(__file__).resolve().parents[2]
-REPO_ROOT = Path(os.environ.get("FARMRATS2_ROOT", str(Path.home() / "re" / "farmrats2")))
+REPO_ROOT = Path(os.environ.get("TIMETREELM_ROOT", os.environ.get("FARMRATS2_ROOT", str(Path.home() / "re" / "TimetreeLM"))))
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
-from farmrats2.conditional import EnsembleConditionalPointer
-from farmrats2.phylodynamics import bd_unlabeled_timetree_log_density, simulate_bd
-from farmrats2.sbi import load_conditional_checkpoint
-from farmrats2.timetree import collate_timetrees, prepare_timetree_example, simulated_to_timetree
-from farmrats2.timetree_model import EnsembleTimingDecoder, load_timing_checkpoint
-from farmrats2.tokenizer import collate_events, prepare_event_example
+from timetreelm.conditional import EnsembleConditionalPointer
+from timetreelm.phylodynamics import bd_unlabeled_timetree_log_density, simulate_bd
+from timetreelm.sbi import load_conditional_checkpoint
+from timetreelm.timetree import collate_timetrees, prepare_timetree_example, simulated_to_timetree
+from timetreelm.timetree_model import EnsembleTimingDecoder, load_timing_checkpoint
+from timetreelm.tokenizer import collate_events, prepare_event_example
 
 VIRAL_A_BASE = REPO_ROOT / "results/phylodeep_track_a_sable/checkpoints"
 VIRAL_B_BASE = REPO_ROOT / "results/phylodeep_track_b_sable/checkpoints"

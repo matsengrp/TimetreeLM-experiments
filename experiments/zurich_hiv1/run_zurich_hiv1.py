@@ -28,7 +28,7 @@ import torch
 
 EXP_DIR = Path(__file__).resolve().parent
 EXP_REPO_ROOT = EXP_DIR.parents[1]
-FARMRATS2_ROOT = Path(os.environ.get("FARMRATS2_ROOT", str(Path.home() / "re" / "farmrats2")))
+FARMRATS2_ROOT = Path(os.environ.get("TIMETREELM_ROOT", os.environ.get("FARMRATS2_ROOT", str(Path.home() / "re" / "TimetreeLM"))))
 for _p in (str(FARMRATS2_ROOT / "src"), str(FARMRATS2_ROOT)):
     if _p not in sys.path:
         sys.path.append(_p)
@@ -40,8 +40,8 @@ from benchmarks.viral_adaptive_inference import (
     NeuralViralGroupEvaluator,
     refine_viral_group_posterior,
 )
-from farmrats2.timetree import Timetree, newick_to_timetree, parse_newick
-from farmrats2.training import resolve_device
+from timetreelm.timetree import Timetree, newick_to_timetree, parse_newick
+from timetreelm.training import resolve_device
 
 
 def load_zurich_timetree(
@@ -67,7 +67,7 @@ def load_zurich_timetree(
 
     _jitter_leaves(root)
     # Re-serialize cleanly to preserve exact tree structure and pass through newick_to_timetree.
-    from farmrats2.phylodynamics import tree_to_newick
+    from timetreelm.phylodynamics import tree_to_newick
 
     nwk_j = tree_to_newick(root, include_root_stem=True)
     tt = newick_to_timetree(nwk_j, include_root_stem=True, rng=np.random.default_rng(seed + 1000))

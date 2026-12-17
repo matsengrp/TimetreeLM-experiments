@@ -24,17 +24,17 @@ _here = Path(__file__).resolve()
 EXP_REPO_ROOT = Path(
     os.environ.get(
         "EXP_REPO_ROOT",
-        str(_here.parents[2] if len(_here.parents) > 2 else Path.home() / "re" / "timetreelm-experiments"),
+        str(_here.parents[2] if len(_here.parents) > 2 else Path.home() / "re" / "TimetreeLM-experiments"),
     )
 )
-REPO_ROOT = Path(os.environ.get("FARMRATS2_ROOT", str(Path.home() / "re" / "farmrats2")))
+REPO_ROOT = Path(os.environ.get("TIMETREELM_ROOT", os.environ.get("FARMRATS2_ROOT", str(Path.home() / "re" / "TimetreeLM"))))
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(REPO_ROOT))
 
-from farmrats2.conditional import EnsembleConditionalPointer
-from farmrats2.macroevolution import simulate_ads, simulate_clads
-from farmrats2.sbi import load_conditional_checkpoint
-from farmrats2.timetree_model import (
+from timetreelm.conditional import EnsembleConditionalPointer
+from timetreelm.macroevolution import simulate_ads, simulate_clads
+from timetreelm.sbi import load_conditional_checkpoint
+from timetreelm.timetree_model import (
     EnsembleTimingDecoder,
     ShapeFirstTimetreeModel,
     load_timing_checkpoint,

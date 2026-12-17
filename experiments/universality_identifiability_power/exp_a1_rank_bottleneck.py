@@ -20,9 +20,9 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from farmrats2.events import EventSequence
-from farmrats2.model import FarmratsPointer, PointerConfig
-from farmrats2.tokenizer import collate_events, prepare_event_example
+from timetreelm.events import EventSequence
+from timetreelm.model import FarmratsPointer, PointerConfig
+from timetreelm.tokenizer import collate_events, prepare_event_example
 
 K_PARENTS = 15
 R_PREFIX = 30  # Complete binary tree on ranks 0..30: rank 15 = reservoir, ranks 16..30 = K=15 target parents

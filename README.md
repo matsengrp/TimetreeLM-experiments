@@ -1,6 +1,6 @@
-# timetreelm-experiments
+# TimetreeLM-experiments
 
-Reproducible paper experiments and lightweight JSON/grid summaries for *A probabilistic language model for phylogenetic timetrees* (`TimetreeLM`, implemented in `matsengrp/farmrats2`).
+Reproducible paper experiments and lightweight JSON/grid summaries for *A probabilistic language model for phylogenetic timetrees* (`TimetreeLM`, implemented in `matsengrp/TimetreeLM`, Python package `timetreelm`).
 
 Heavy artifacts (`*.pt` checkpoints, `*.pkl` simulated tree caches, raw `*.csv` tree tables) are excluded via `.gitignore`; all `TimetreeLM` tables and figures in the manuscript (`matsengrp/farmrats2-tex`) are derived from the committed files under `results/` (external cell-level `farmrats` PR #53 reference baselines in Table S3 and published PhyloDeep/BEAST2/ClaDS2 baselines are cited from their respective repositories).
 
@@ -14,7 +14,7 @@ Heavy artifacts (`*.pt` checkpoints, `*.pkl` simulated tree caches, raw `*.csv` 
 
 ## Reproduction
 
-All benchmark runners are invoked from `matsengrp/farmrats2` (`python -m benchmarks.<name>`):
+All benchmark runners are invoked from `matsengrp/TimetreeLM` (`python -m benchmarks.<name>`):
 - Scaling: `benchmarks.scaling_benchmark`
 - NLL parity: `benchmarks.nll_parity`
 - BCR 3-panel heatmaps: `experiments/bcr_heatmaps/run_3panel.py`

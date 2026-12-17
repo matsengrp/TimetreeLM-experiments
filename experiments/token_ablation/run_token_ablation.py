@@ -32,24 +32,24 @@ import torch.nn as nn
 from scipy.stats import qmc
 
 EXP_REPO_ROOT = Path(__file__).resolve().parents[2]
-FARMRATS2_ROOT = Path(os.environ.get("FARMRATS2_ROOT", str(Path.home() / "re" / "farmrats2")))
+FARMRATS2_ROOT = Path(os.environ.get("TIMETREELM_ROOT", os.environ.get("FARMRATS2_ROOT", str(Path.home() / "re" / "TimetreeLM"))))
 sys.path.insert(0, str(FARMRATS2_ROOT / "src"))
 
-from farmrats2.conditional import (
+from timetreelm.conditional import (
     ConditionalFarmratsPointer,
     ConditionalPointerConfig,
     ConditionalPointerHead,
 )
-from farmrats2.events import EventSequence, neutral_joint_log_prob
-from farmrats2.model import FarmratsPointer, PointerConfig, PointerHead
-from farmrats2.sbi import (
+from timetreelm.events import EventSequence, neutral_joint_log_prob
+from timetreelm.model import FarmratsPointer, PointerConfig, PointerHead
+from timetreelm.sbi import (
     ConditionalEventDataset,
     evaluate_conditional_nll,
     train_conditional_pointer,
 )
-from farmrats2.tokenizer import EventDataset, collate_events
-from farmrats2.training import TrainConfig, evaluate_nll, train_pointer_model
-from farmrats2.tree import newick_to_events
+from timetreelm.tokenizer import EventDataset, collate_events
+from timetreelm.training import TrainConfig, evaluate_nll, train_pointer_model
+from timetreelm.tree import newick_to_events
 
 OUT_PATH = EXP_REPO_ROOT / "results" / "token_ablation" / "token_ablation_results.json"
 OUT_PATH.parent.mkdir(parents=True, exist_ok=True)

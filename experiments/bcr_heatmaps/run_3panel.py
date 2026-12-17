@@ -115,10 +115,10 @@ def render_figure(npz_path: Path, out_fig: Path, max_rank_inclusive: int = 35, m
 def train_and_save(data_dir: Path, out_dir: Path) -> None:
     import pandas as pd
 
-    from farmrats2.diagnostics import compute_diagnostic_grids
-    from farmrats2.model import FarmratsPointer, PointerConfig
-    from farmrats2.training import TrainConfig, evaluate_nll, train_pointer_model
-    from farmrats2.tree import newick_to_events
+    from timetreelm.diagnostics import compute_diagnostic_grids
+    from timetreelm.model import FarmratsPointer, PointerConfig
+    from timetreelm.training import TrainConfig, evaluate_nll, train_pointer_model
+    from timetreelm.tree import newick_to_events
 
     def load_and_train(df: pd.DataFrame, label: str, seed: int) -> tuple:
         rng = np.random.default_rng(seed)
