@@ -44,7 +44,8 @@ a2 = json.loads((SCRATCH / "exp_a2_results.json").read_text())
 c2 = json.loads((SCRATCH / "congruence_2d_profile.json").read_text())
 res = json.loads((SCRATCH / "power_ident_results.json").read_text())
 
-C_TEAL = "#1b9e77"    # BDEI (and identifiable green accents)
+C_TEAL = "#1b9e77"    # Identifiable / clock-free shape green accents
+C_MAGENTA = "#c03a65" # BDEI (matching Fig. 3b, distinct from shape green)
 C_BLUE = "#386cb0"    # ClaDS (consistent across c & d)
 C_ORANGE = "#d95f02"  # ADS (consistent across c & d)
 C_PURPLE = "#7570b3"  # BDSS (consistent across c & d)
@@ -326,7 +327,7 @@ ax_d.axhline(thresh, color=C_TEAL, ls="--", lw=1.0, zorder=1)
 ax_d.text(44, thresh + 0.016, r"Data $>$ Prior ($\Omega{=}1/\sqrt{2}$)",
           fontsize=6.6, color="#127054", ha="left", va="bottom")
 
-ax_d.plot(ns_v_om, om_bdei, "-o", color=C_TEAL, lw=1.85, ms=5.2, markeredgecolor="white", markeredgewidth=0.5,
+ax_d.plot(ns_v_om, om_bdei, "-o", color=C_MAGENTA, lw=1.85, ms=5.2, markeredgecolor="white", markeredgewidth=0.5,
           zorder=4, label=r"BDEI 3D (known $\rho$)")
 ax_d.plot(ns_m_om, om_ads, "-^", color=C_ORANGE, lw=1.75, ms=5.0, markeredgecolor="white", markeredgewidth=0.5,
           zorder=4, label=r"ADS 2D ($\tau$ prof., $\rho{=}1$)")

@@ -1,0 +1,236 @@
+{
+  "model": {
+    "name": "Weibull-dwell Semi-Markov Constant-R0 Anagenetic Speed-Heterogeneity Viral BD",
+    "r_speeds": [
+      1.0,
+      6.0
+    ],
+    "k_weibull": 2.0,
+    "q0_calendar": 0.5,
+    "eta_dwell_calendar": 2.0,
+    "focal_theta": {
+      "R0": 2.5,
+      "tau": 5.0,
+      "rho": 0.25,
+      "q_tilde": 2.5
+    }
+  },
+  "unit_test_1_markov_ode": {
+    "n_trees": 10,
+    "n_tips": 40,
+    "max_abs_err_vs_stadler_r11": 4.661160346586257e-12,
+    "max_spread_along_C_r16": 2.071232074740692e-12,
+    "mean_abs_delta_ll_2x_q0": 0.7545191378290972
+  },
+  "unit_test_2_semimarkov_mc": {
+    "n_trees_per_point": 10000,
+    "n_tips": 100,
+    "points": {
+      "base_rho025": [
+        2.5,
+        5.0,
+        0.25,
+        2.5
+      ],
+      "shift_rho012": [
+        1.9078496946591794,
+        3.0261656488639312,
+        0.12,
+        1.5130828244319656
+      ],
+      "shift_rho050": [
+        3.5155494421403506,
+        8.385164807134503,
+        0.5,
+        4.192582403567251
+      ]
+    },
+    "ks_invariance": {
+      "shift_rho012": {
+        "tree_height": {
+          "base_mean": 5.612365295571803,
+          "comp_mean": 5.625094818063197,
+          "ks_stat": 0.010199999999999987,
+          "p_value": 0.6756592612416861
+        },
+        "root_stem": {
+          "base_mean": 0.8974545752096492,
+          "comp_mean": 0.9105884516172018,
+          "ks_stat": 0.016500000000000015,
+          "p_value": 0.13138496726749369
+        },
+        "mean_waiting_time": {
+          "base_mean": 0.023812680405869466,
+          "comp_mean": 0.023810638214373715,
+          "ks_stat": 0.013900000000000023,
+          "p_value": 0.28881767299299355
+        },
+        "mean_tip_age": {
+          "base_mean": 0.8483896389213315,
+          "comp_mean": 0.8460137607829467,
+          "ks_stat": 0.015900000000000025,
+          "p_value": 0.15954315749968195
+        },
+        "colless_norm": {
+          "base_mean": 0.10804192949907235,
+          "comp_mean": 0.10790136054421769,
+          "ks_stat": 0.0131,
+          "p_value": 0.3574576387469889
+        },
+        "cherry_frac": {
+          "base_mean": 0.297279,
+          "comp_mean": 0.297486,
+          "ks_stat": 0.008699999999999986,
+          "p_value": 0.8435889342947497
+        },
+        "top25_rank_parent": {
+          "base_mean": 0.3170799619468483,
+          "comp_mean": 0.31651882605595594,
+          "ks_stat": 0.009500000000000064,
+          "p_value": 0.7576249852868608
+        }
+      },
+      "shift_rho050": {
+        "tree_height": {
+          "base_mean": 5.612365295571803,
+          "comp_mean": 5.63350331900407,
+          "ks_stat": 0.010099999999999998,
+          "p_value": 0.6875487335121528
+        },
+        "root_stem": {
+          "base_mean": 0.8974545752096492,
+          "comp_mean": 0.9142622684329544,
+          "ks_stat": 0.013000000000000012,
+          "p_value": 0.3667356837968788
+        },
+        "mean_waiting_time": {
+          "base_mean": 0.023812680405869466,
+          "comp_mean": 0.023834550760460184,
+          "ks_stat": 0.010199999999999987,
+          "p_value": 0.6756592612416861
+        },
+        "mean_tip_age": {
+          "base_mean": 0.8483896389213315,
+          "comp_mean": 0.8480271418250526,
+          "ks_stat": 0.010700000000000043,
+          "p_value": 0.6160853764303585
+        },
+        "colless_norm": {
+          "base_mean": 0.10804192949907235,
+          "comp_mean": 0.10779507318078747,
+          "ks_stat": 0.011099999999999999,
+          "p_value": 0.5689366476865705
+        },
+        "cherry_frac": {
+          "base_mean": 0.297279,
+          "comp_mean": 0.29732,
+          "ks_stat": 0.006000000000000005,
+          "p_value": 0.9937696624835611
+        },
+        "top25_rank_parent": {
+          "base_mean": 0.3170799619468483,
+          "comp_mean": 0.31754693111092974,
+          "ks_stat": 0.011799999999999977,
+          "p_value": 0.4893600375017084
+        }
+      }
+    },
+    "non_neutrality_vs_bd": {
+      "colless_norm": {
+        "weibull_mean": 0.10804192949907235,
+        "weibull_sd": 0.026862648028225345,
+        "bd_mean": 0.09611238919810348,
+        "bd_sd": 0.02459703231259561,
+        "cohen_d": 0.46319740146503424,
+        "ks_stat": 0.20270000000000005,
+        "p_value": 2.9572087480740985e-120
+      },
+      "cherry_frac": {
+        "weibull_mean": 0.297279,
+        "weibull_sd": 0.022699474861767176,
+        "bd_mean": 0.307406,
+        "bd_sd": 0.021910069922298287,
+        "cohen_d": -0.4539573231091642,
+        "ks_stat": 0.1745,
+        "p_value": 4.552501463145006e-89
+      },
+      "top25_rank_parent": {
+        "weibull_mean": 0.3170799619468483,
+        "weibull_sd": 0.03721974990089321,
+        "bd_mean": 0.2740532349226341,
+        "bd_sd": 0.03264737455025237,
+        "cohen_d": 1.2290439223530214,
+        "ks_stat": 0.4725,
+        "p_value": 6.947e-321
+      }
+    }
+  },
+  "unit_test_3_prior_box_and_health": {
+    "coverage": {
+      "train_box": {
+        "R0": [
+          1.05,
+          5.0
+        ],
+        "rho": [
+          0.02,
+          0.9
+        ],
+        "q_tilde": [
+          0.3,
+          7.5
+        ]
+      },
+      "curve_ranges": {
+        "R0": [
+          1.5237049688440285,
+          4.095850461484483
+        ],
+        "tau": [
+          1.7456832294800957,
+          10.319501538281612
+        ],
+        "rho": [
+          0.05,
+          0.65
+        ],
+        "q_tilde": [
+          0.8728416147400478,
+          5.159750769140806
+        ]
+      },
+      "profile_grid_ranges": {
+        "R0": [
+          1.2,
+          4.6
+        ],
+        "rho": [
+          0.05,
+          0.65
+        ],
+        "tau": [
+          1.0,
+          12.0
+        ],
+        "q_tilde": [
+          0.5,
+          6.0
+        ]
+      },
+      "curve_strictly_inside_train_box_and_tau_grid": true,
+      "profile_grid_strictly_inside_train_box": true
+    },
+    "sim_health": {
+      "n_bench": 200,
+      "n_success": 200,
+      "n_fail": 0,
+      "success_rate": 1.0,
+      "median_trials": 1.0,
+      "p95_trials": 5.0,
+      "max_trials": 36,
+      "elapsed_s": 2.5171907920012018,
+      "trees_per_sec_single_core": 79.45365152118534
+    }
+  },
+  "total_elapsed_s": 29.287208791996818
+}

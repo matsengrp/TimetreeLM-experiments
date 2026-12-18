@@ -1,0 +1,99 @@
+{
+  "device": "cuda",
+  "Jaffe_BCR": {
+    "n_train": 22168,
+    "n_test": 5542,
+    "mean_events_test": 8.118368819920606,
+    "neutral_ballot_nll": 9.853334952864964,
+    "variants": {
+      "full_7": {
+        "keep_idx": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "use_anchor": true,
+        "use_rel_bias": true,
+        "num_params": 167746,
+        "test_nll": 8.585621222912813,
+        "test_nll_per_event": 1.057554961268288,
+        "gain_vs_neutral": 1.2677137299521508,
+        "final_train_nll": 8.22046260634126,
+        "elapsed_s": 182.95418416149914
+      }
+    }
+  },
+  "ClaDS_iso": {
+    "n_train": 6000,
+    "n_val": 500,
+    "n_test": 100,
+    "mean_events_test": 235.1,
+    "yule_nll_test": 1003.6068962438933,
+    "variants": {
+      "full_7": {
+        "keep_idx": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "use_anchor": true,
+        "use_rel_bias": true,
+        "num_params": 1260033,
+        "best_val_nll": 1033.0893515625,
+        "test_nll": 946.6663623046875,
+        "test_nll_per_event": 4.026654029369151,
+        "gain_vs_yule": 56.94053393920581,
+        "recovery": {
+          "mean_log_bf_vs_yule": 55.60942577301349,
+          "r_sigma": 0.6653372334824261,
+          "rmse_sigma": 0.1868501005638691,
+          "ci90_sigma": 0.86,
+          "r_alpha": 0.736216764641716,
+          "rmse_alpha": 0.13866770503837922,
+          "ci90_alpha": 0.83,
+          "r_turnover": 0.43381676939393066,
+          "rmse_turnover": 0.20062804264226278,
+          "ci90_turnover": 0.85
+        },
+        "elapsed_s": 79.86036363244057
+      }
+    }
+  },
+  "BDSS_het": {
+    "n_train": 6000,
+    "n_val": 500,
+    "mean_events_val": 700.348,
+    "neutral_ballot_nll_val": 3328.234884800026,
+    "variants": {
+      "full_7": {
+        "keep_idx": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "use_anchor": true,
+        "use_rel_bias": true,
+        "num_params": 1309954,
+        "best_val_nll": 3182.312,
+        "val_nll_fp32": 3182.31284375,
+        "val_nll_per_event": 4.543902236816554,
+        "gain_vs_neutral": 145.9220410500261,
+        "elapsed_s": 134.1938496036455
+      }
+    }
+  },
+  "total_elapsed_s": 400.28831674996763,
+  "peak_cuda_alloc_mib": 3368.224609375
+}
