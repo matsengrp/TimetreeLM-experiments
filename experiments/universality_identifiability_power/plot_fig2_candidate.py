@@ -201,14 +201,17 @@ def main() -> None:
         handletextpad=0.4,
     )
 
+    max_dauc = max(abs(r["auc_exact"] - r["auc_neural"]) for r in s2_rows)
+    r_lr_min = min(r["lr_corr"] for r in s2_rows)
+    r_lr_max = max(r["lr_corr"] for r in s2_rows)
     ax_a.text(
         0.03,
         0.96,
         "All 16 $(n, \\eta)$ cells\n"
-        + r"Max $|\Delta\mathrm{AUC}| = 0.004$"
+        + rf"Max $|\Delta\mathrm{{AUC}}| = {max_dauc:.3f}$"
         + "\n"
-        + r"$r(\mathrm{LR}_{\mathrm{exact}}, \mathrm{LR}_{\mathrm{neural}}) = 0.990$"
-        + "\u20130.999",
+        + rf"$r(\mathrm{{LR}}_{{\mathrm{{exact}}}}, \mathrm{{LR}}_{{\mathrm{{neural}}}}) = {r_lr_min:.3f}$"
+        + f"\u2013{r_lr_max:.3f}",
         transform=ax_a.transAxes,
         fontsize=6.85,
         va="top",
