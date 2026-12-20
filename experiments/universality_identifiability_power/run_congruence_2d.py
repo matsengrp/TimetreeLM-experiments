@@ -5,6 +5,7 @@ for both exact Stadler BD and frozen 5-member TimetreeLM BD (strictly fp32), plu
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import os
@@ -33,12 +34,21 @@ OUT_PATH = EXP_REPO_ROOT / "results" / "universality_identifiability_power" / "c
 OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 
-def load_ens(device: torch.device):
+def _resolve_ckpt_dir(path: Path) -> Path:
+    return path / "checkpoints" if (path / "checkpoints").is_dir() else path
+
+
+def load_ens(
+    device: torch.device,
+    *,
+    viral_a_ckpt_dir: Path = VIRAL_A_BASE,
+    viral_b_ckpt_dir: Path = VIRAL_B_BASE,
+):
     s_m = []
     t_m = []
     for k in range(5):
-        sm, _ = load_conditional_checkpoint(VIRAL_A_BASE / f"BD_shape_ens{k}.pt", device=device)
-        tm, _ = load_timing_checkpoint(VIRAL_B_BASE / f"BD_timing_ens{k}.pt", device=device)
+        sm, _ = load_conditional_checkpoint(viral_a_ckpt_dir / f"BD_shape_ens{k}.pt", device=device)
+        tm, _ = load_timing_checkpoint(viral_b_ckpt_dir / f"BD_timing_ens{k}.pt", device=device)
         s_m.append(sm.to(device=device, dtype=torch.float32).eval())
         t_m.append(tm.to(device=device, dtype=torch.float32).eval())
     return (
@@ -49,9 +59,38 @@ def load_ens(device: torch.device):
 
 @torch.no_grad()
 def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Compute 2D profile log-likelihood surface in physical (rho, R_0) space."
+    )
+    parser.add_argument(
+        "--track-a-dir",
+        type=Path,
+        default=REPO_ROOT / "results" / "phylodeep_track_a_sable",
+        help="Track A directory (containing checkpoints/) or direct checkpoints path.",
+    )
+    parser.add_argument(
+        "--track-b-dir",
+        type=Path,
+        default=REPO_ROOT / "results" / "phylodeep_track_b_sable",
+        help="Track B directory (containing checkpoints/) or direct checkpoints path.",
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=OUT_PATH,
+        help="Output JSON path.",
+    )
+    args = parser.parse_args()
+
     t0 = time.perf_counter()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    bd_shape, bd_timing = load_ens(device)
+    viral_a_ckpt = _resolve_ckpt_dir(args.track_a_dir)
+    viral_b_ckpt = _resolve_ckpt_dir(args.track_b_dir)
+    out_path = args.out
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    bd_shape, bd_timing = load_ens(
+        device, viral_a_ckpt_dir=viral_a_ckpt, viral_b_ckpt_dir=viral_b_ckpt
+    )
 
     # True base point matching Study 1
     r0_base, tau_base, rho_base = 2.5, 5.0, 0.25
@@ -146,8 +185,8 @@ def main() -> None:
         "cong_curve_tau": tau_fine,
         "elapsed_s": time.perf_counter() - t0,
     }
-    OUT_PATH.write_text(json.dumps(out, indent=2))
-    print(f"Saved 2D profile surface in {out['elapsed_s']:.1f}s -> {OUT_PATH}", flush=True)
+    out_path.write_text(json.dumps(out, indent=2))
+    print(f"Saved 2D profile surface in {out['elapsed_s']:.1f}s -> {out_path}", flush=True)
 
 
 if __name__ == "__main__":
