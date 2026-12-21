@@ -108,7 +108,7 @@ def main() -> None:
     parser.add_argument(
         "--track-b-dir",
         type=Path,
-        default=FARMRATS2_ROOT / "results" / "phylodeep_track_b_sable",
+        default=FARMRATS2_ROOT / "results" / "phylodeep_track_b_sable_shared30k",
     )
     parser.add_argument(
         "--out",

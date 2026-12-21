@@ -217,12 +217,12 @@ ax_b.annotate("", xy=(rho0 + s_ident * v_max[0], r00 + s_ident * v_max[1]),
               xytext=(rho0 - s_ident * v_max[0], r00 - s_ident * v_max[1]),
               arrowprops=dict(arrowstyle="<->", color="#0d6e4f", lw=2.1, mutation_scale=11), zorder=5)
 
-ax_b.annotate("Non-identifiable axis\n" + r"(within $0.9^\circ$ of exact $\mathcal{C}$)",
+ax_b.annotate("Non-identifiable axis\n" + r"(within $0.5^\circ$ of exact $\mathcal{C}$)",
               xy=(0.405, 3.14), xytext=(0.355, 3.90),
               fontsize=6.6, color="#9e1b22", fontweight="bold", ha="center", va="center",
               bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=C_RED, alpha=0.94, lw=0.8),
               arrowprops=dict(arrowstyle="->", color=C_RED, lw=0.95), zorder=7)
-ax_b.annotate("Identifiable axis\n" + r"($990\times$ steeper)",
+ax_b.annotate("Identifiable axis\n" + r"($1{,}700\times$ steeper)",
               xy=(0.355, 2.09), xytext=(0.635, 2.34),
               fontsize=6.6, color="#0d6e4f", fontweight="bold", ha="right", va="center",
               bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=C_TEAL, alpha=0.94, lw=0.8),
@@ -301,7 +301,7 @@ ax_c.set_xlim(30, 520)
 ax_c.set_ylim(25, 106)
 ax_c.set_xticks([50, 100, 200, 350, 500])
 ax_c.set_xlabel(r"Number of tips $n$")
-ax_c.set_ylabel("Calibrated 5% power / acc. (%)")
+ax_c.set_ylabel("Power (5% FPR) / accuracy (%)")
 ax_c.set_title("(a) Full-Tree Bayesian Power Analysis")
 ax_c.grid(True, alpha=0.5)
 ax_c.legend(loc="lower right", ncol=1, fontsize=6.6, frameon=True, framealpha=0.94, borderpad=0.32, handlelength=1.9)

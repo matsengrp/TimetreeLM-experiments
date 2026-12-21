@@ -1,6 +1,6 @@
 # Empirical Zurich HIV-1 Subtype B MSM Transmission Cluster
 
-Evaluates the frozen 5-member viral `TimetreeLM` ensembles (`BD`, `BDEI`, `BDSS`) on the empirical 200-tip Zurich HIV-1 subtype B MSM transmission cluster (`Zurich.trees`, Voznica et al. 2022) using the exact same unified `fp32` pooled adaptive-$\log\tau$ + scrambled-Sobol QMC defensive Student-$t_5$ / box-refinement integrator as Track B (`farmrats2/benchmarks/viral_adaptive_inference.py`).
+Evaluates the frozen 5-member viral `TimetreeLM` ensembles (`BD`, `BDEI`, `BDSS`) on the empirical 200-tip Zurich HIV-1 subtype B MSM transmission cluster (`Zurich.trees`, Voznica et al. 2022) using the exact same unified `fp32` pooled adaptive-$\log\tau$ + scrambled-Sobol QMC defensive Student-$t_5$ / box-refinement integrator as Track B (`TimetreeLM/benchmarks/viral_adaptive_inference.py`).
 
 ## Protocol
 
@@ -14,7 +14,7 @@ Evaluates the frozen 5-member viral `TimetreeLM` ensembles (`BD`, `BDEI`, `BDSS`
 ```bash
 FARMRATS2_ROOT=~/re/TimetreeLM python experiments/zurich_hiv1/run_zurich_hiv1.py \
   --track-a-dir ~/re/TimetreeLM/results/phylodeep_track_a_sable \
-  --track-b-dir ~/re/TimetreeLM/results/phylodeep_track_b_sable \
+  --track-b-dir ~/re/TimetreeLM/results/phylodeep_track_b_sable_shared30k \
   --out results/zurich_hiv1/zurich_hiv1_summary.json
 ```
 
@@ -22,8 +22,8 @@ FARMRATS2_ROOT=~/re/TimetreeLM python experiments/zurich_hiv1/run_zurich_hiv1.py
 
 | Config | Timed $\log\mathrm{BF}(\mathrm{BDSS}/\mathrm{BD})$ | Timed $\log\mathrm{BF}(\mathrm{BDSS}/\mathrm{BDEI})$ | Shape $\log\mathrm{BF}(\mathrm{BDSS}/\mathrm{BD})$ | Shape $\log\mathrm{BF}(\mathrm{BDSS}/\mathrm{BDEI})$ | BDSS $R_0$ median [95% CI] | BDSS $1/\gamma$ (yr) median [95% CI] |
 |---|---:|---:|---:|---:|---|---|
-| `jittered_tau20_rho025` (5 reps) | `+20.79` | `+18.39` | `+3.61` | `+21.08` | `1.43 [1.14, 1.76]` | `9.23 [7.21, 11.79]` |
-| `jittered_tau10_rho025` (5 reps) | `+21.16` | `+18.08` | `+3.61` | `+21.08` | `1.38 [1.13, 1.61]` | `8.87 [7.15, 9.91]` |
-| `jittered_tau20_rho020` | `+18.33` | `+14.62` | `+2.81` | `+19.08` | `1.41 [1.15, 1.72]` | `8.27 [6.52, 10.56]` |
-| `jittered_tau20_rho030` | `+22.76` | `+21.74` | `+4.33` | `+22.76` | `1.44 [1.15, 1.78]` | `9.95 [7.75, 12.85]` |
-| `raw_tau20_rho025` (18 ties) | `+22.32` | `-12.80` | `+3.55` | `+21.04` | `1.25 [1.02, 1.49]` | `6.50 [5.34, 8.17]` |
+| `jittered_tau20_rho025` (5 reps) | `+19.42` | `+19.36` | `+3.61` | `+21.08` | `1.56 [1.30, 1.89]` | `9.62 [7.74, 12.27]` |
+| `jittered_tau10_rho025` (5 reps) | `+19.43` | `+18.89` | `+3.61` | `+21.08` | `1.50 [1.28, 1.72]` | `9.09 [7.58, 9.93]` |
+| `jittered_tau20_rho020` | `+18.89` | `+16.63` | `+2.81` | `+19.08` | `1.51 [1.28, 1.81]` | `8.49 [6.88, 10.77]` |
+| `jittered_tau20_rho030` | `+19.78` | `+21.56` | `+4.33` | `+22.76` | `1.62 [1.33, 1.98]` | `10.72 [8.58, 13.75]` |
+| `raw_tau20_rho025` (18 ties) | `+33.69` | `-24.49` | `+3.55` | `+21.04` | `1.53 [1.29, 1.80]` | `8.10 [6.58, 10.20]` |
