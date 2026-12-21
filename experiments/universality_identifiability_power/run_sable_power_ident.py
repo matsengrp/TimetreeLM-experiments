@@ -13,6 +13,7 @@ Studies:
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import os
@@ -708,12 +709,15 @@ def run_study4_viral(
     bd_shape: EnsembleConditionalPointer,
     bd_timing: EnsembleTimingDecoder,
     device: torch.device,
+    *,
+    viral_a_ckpt_dir: Path = VIRAL_A_BASE,
+    viral_b_ckpt_dir: Path = VIRAL_B_BASE,
 ) -> dict[str, Any]:
     print("\n=== STUDY 4: Viral Phylodynamics Power Curves & Parag Omega vs n (fp32) ===", flush=True)
-    bdei_shape = load_shape_ens(VIRAL_A_BASE, "BDEI_shape", device)
-    bdei_timing = load_timing_ens(VIRAL_B_BASE, "BDEI_timing", device)
-    bdss_shape = load_shape_ens(VIRAL_A_BASE, "BDSS_shape", device)
-    bdss_timing = load_timing_ens(VIRAL_B_BASE, "BDSS_timing", device)
+    bdei_shape = load_shape_ens(viral_a_ckpt_dir, "BDEI_shape", device)
+    bdei_timing = load_timing_ens(viral_b_ckpt_dir, "BDEI_timing", device)
+    bdss_shape = load_shape_ens(viral_a_ckpt_dir, "BDSS_shape", device)
+    bdss_timing = load_timing_ens(viral_b_ckpt_dir, "BDSS_timing", device)
 
     rng = np.random.default_rng(404)
     r0_0, tau_0, rho_0 = 2.5, 4.0, 0.25
@@ -870,29 +874,116 @@ def run_study4_viral(
     return {"bdei_power": bdei_rows, "bdss_power": bdss_rows, "fisher_omega": fisher_rows}
 
 
+def _resolve_ckpt_dir(path: Path) -> Path:
+    return path / "checkpoints" if (path / "checkpoints").is_dir() else path
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="fp32 Power, Neyman-Pearson Efficiency, Congruence & Parag-Omega Study."
+    )
+    parser.add_argument(
+        "--track-a-dir",
+        type=Path,
+        default=REPO_ROOT / "results" / "phylodeep_track_a_sable",
+        help="Track A directory (containing checkpoints/) or direct checkpoints path.",
+    )
+    parser.add_argument(
+        "--track-b-dir",
+        type=Path,
+        default=REPO_ROOT / "results" / "phylodeep_track_b_sable",
+        help="Track B directory (containing checkpoints/) or direct checkpoints path.",
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=OUT_DIR / "power_ident_results.json",
+        help="Output JSON path.",
+    )
+    parser.add_argument(
+        "--base-results",
+        type=Path,
+        default=OUT_DIR / "power_ident_results.json",
+        help="Existing power_ident_results.json used to preserve skipped studies verbatim (e.g., study3_macro).",
+    )
+    parser.add_argument(
+        "--studies",
+        type=int,
+        nargs="+",
+        choices=[1, 2, 3, 4],
+        default=[1, 2, 3, 4],
+        help="Subset of studies to run (default: 1 2 3 4). Unselected studies are preserved verbatim from --base-results.",
+    )
+    args = parser.parse_args()
+
+    selected = set(args.studies)
+    viral_a_ckpt = _resolve_ckpt_dir(args.track_a_dir)
+    viral_b_ckpt = _resolve_ckpt_dir(args.track_b_dir)
+    out_file = args.out
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    partial_file = out_file.parent / f"{out_file.stem}_partial.json"
+
+    base_data: dict[str, Any] = {}
+    if len(selected) < 4:
+        base_path = args.base_results
+        if not base_path.exists():
+            raise FileNotFoundError(
+                f"--studies {sorted(selected)} requires existing --base-results at {base_path} to preserve skipped studies."
+            )
+        base_data = json.loads(base_path.read_text())
+
     t0 = time.perf_counter()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"Running fp32 Power & Identifiability Study on {device} (CUDA_VISIBLE_DEVICES={os.environ.get('CUDA_VISIBLE_DEVICES')})", flush=True)
+    print(
+        f"Running fp32 Power & Identifiability Study on {device} "
+        f"(CUDA_VISIBLE_DEVICES={os.environ.get('CUDA_VISIBLE_DEVICES')}, studies={sorted(selected)}, "
+        f"track_b={viral_b_ckpt})",
+        flush=True,
+    )
 
-    bd_shape = load_shape_ens(VIRAL_A_BASE, "BD_shape", device)
-    bd_timing = load_timing_ens(VIRAL_B_BASE, "BD_timing", device)
+    bd_shape = load_shape_ens(viral_a_ckpt, "BD_shape", device) if selected & {1, 2, 4} else None
+    bd_timing = load_timing_ens(viral_b_ckpt, "BD_timing", device) if selected & {1, 2, 4} else None
 
     results: dict[str, Any] = {}
-    results["study1_congruence_bd"] = run_study1_congruence_bd(bd_shape, bd_timing, device)
-    (OUT_DIR / "power_ident_partial.json").write_text(json.dumps(results, indent=2))
 
-    results["study2_np_efficiency"] = run_study2_np_efficiency(bd_shape, bd_timing, device)
-    (OUT_DIR / "power_ident_partial.json").write_text(json.dumps(results, indent=2))
+    if 1 in selected:
+        assert bd_shape is not None and bd_timing is not None
+        results["study1_congruence_bd"] = run_study1_congruence_bd(bd_shape, bd_timing, device)
+    elif "study1_congruence_bd" in base_data:
+        results["study1_congruence_bd"] = base_data["study1_congruence_bd"]
+    partial_file.write_text(json.dumps(results, indent=2))
 
-    results["study3_macro"] = run_study3_macro(device)
-    (OUT_DIR / "power_ident_partial.json").write_text(json.dumps(results, indent=2))
+    if 2 in selected:
+        assert bd_shape is not None and bd_timing is not None
+        results["study2_np_efficiency"] = run_study2_np_efficiency(bd_shape, bd_timing, device)
+    elif "study2_np_efficiency" in base_data:
+        results["study2_np_efficiency"] = base_data["study2_np_efficiency"]
+    partial_file.write_text(json.dumps(results, indent=2))
 
-    results["study4_viral"] = run_study4_viral(bd_shape, bd_timing, device)
+    if 3 in selected:
+        results["study3_macro"] = run_study3_macro(device)
+    else:
+        if "study3_macro" not in base_data:
+            raise KeyError(f"study3_macro missing from {args.base_results}")
+        print("\n=== STUDY 3: Preserving study3_macro verbatim from base results ===", flush=True)
+        results["study3_macro"] = base_data["study3_macro"]
+    partial_file.write_text(json.dumps(results, indent=2))
+
+    if 4 in selected:
+        assert bd_shape is not None and bd_timing is not None
+        results["study4_viral"] = run_study4_viral(
+            bd_shape,
+            bd_timing,
+            device,
+            viral_a_ckpt_dir=viral_a_ckpt,
+            viral_b_ckpt_dir=viral_b_ckpt,
+        )
+    elif "study4_viral" in base_data:
+        results["study4_viral"] = base_data["study4_viral"]
+
     results["elapsed_total_s"] = time.perf_counter() - t0
-    out_file = OUT_DIR / "power_ident_results.json"
     out_file.write_text(json.dumps(results, indent=2))
-    print(f"\nALL STUDIES DONE in {results['elapsed_total_s']:.1f}s -> {out_file}", flush=True)
+    print(f"\nALL SELECTED STUDIES {sorted(selected)} DONE in {results['elapsed_total_s']:.1f}s -> {out_file}", flush=True)
 
 
 if __name__ == "__main__":

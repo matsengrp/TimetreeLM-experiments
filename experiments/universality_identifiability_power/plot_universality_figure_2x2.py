@@ -147,10 +147,14 @@ ax_a.legend(handles=eta_handles, title=r"$R_0$ shift", title_fontsize=6.7,
             loc="lower right", bbox_to_anchor=(0.68, 0.01), fontsize=6.5,
             frameon=True, framealpha=0.94, borderpad=0.30, handletextpad=0.4)
 
+max_dauc = max(abs(r["auc_exact"] - r["auc_neural"]) for r in s2_rows)
+r_lr_min = min(r["lr_corr"] for r in s2_rows)
+r_lr_max = max(r["lr_corr"] for r in s2_rows)
 ax_a.text(0.03, 0.96,
           "All 16 $(n, \\eta)$ cells\n"
-          r"Max $|\Delta\mathrm{AUC}| = 0.004$" + "\n"
-          r"$r(\mathrm{LR}_{\mathrm{exact}}, \mathrm{LR}_{\mathrm{neural}}) = 0.990$" + "\u20130.999",
+          + rf"Max $|\Delta\mathrm{{AUC}}| = {max_dauc:.3f}$" + "\n"
+          + rf"$r(\mathrm{{LR}}_{{\mathrm{{exact}}}}, \mathrm{{LR}}_{{\mathrm{{neural}}}}) = {r_lr_min:.3f}$"
+          + f"\u2013{r_lr_max:.3f}",
           transform=ax_a.transAxes, fontsize=6.85, va="top", ha="left", color="#0d5c45",
           linespacing=1.32,
           bbox=dict(boxstyle="round,pad=0.32", fc="#eef8f4", ec=C_TEAL, alpha=0.96, lw=0.85))
@@ -345,13 +349,14 @@ ax_d.annotate(
 
 ax_d.scatter([300], [om_bd2d_ne], marker="o", s=44, color="#117733", edgecolor="black", lw=0.7, zorder=5)
 ax_d.scatter([300], [om_bd2d_ex], marker="*", s=64, color="black", zorder=6)
-ax_d.annotate(r"BD 2D (known $\rho$): 0.96" + "\n" + r"(exact 0.97 $\star$)", xy=(296, om_bd2d_ne), xytext=(44, 0.85),
+ax_d.annotate(rf"BD 2D (known $\rho$): {om_bd2d_ne:.2f}" + "\n" + rf"(exact {om_bd2d_ex:.2f} $\star$)",
+              xy=(296, om_bd2d_ne), xytext=(44, 0.85),
               fontsize=6.4, color="#115522", fontweight="bold",
               arrowprops=dict(arrowstyle="->", color="#117733", lw=0.85))
 
 ax_d.scatter([300], [om_bd3d_ne], marker="o", s=44, color=C_RED, edgecolor="black", lw=0.7, zorder=5)
 ax_d.scatter([300], [om_bd3d_ex], marker="*", s=64, color="black", zorder=6)
-ax_d.annotate(r"BD 3D (unknown $\rho$): 0.13" + "\n" + r"(exact 0.00 $\star$, congruence)",
+ax_d.annotate(rf"BD 3D (unknown $\rho$): {om_bd3d_ne:.2f}" + "\n" + rf"(exact {om_bd3d_ex:.2f} $\star$, congruence)",
               xy=(296, om_bd3d_ne), xytext=(44, 0.025),
               fontsize=6.4, color="#9e1b22", fontweight="bold",
               arrowprops=dict(arrowstyle="->", color=C_RED, lw=0.85))
