@@ -18,3 +18,4 @@ __pycache__/
 # Local scratch
 _ignore/
 .DS_Store
+results/viral_ood_typicality/ood_eval_trees.json
