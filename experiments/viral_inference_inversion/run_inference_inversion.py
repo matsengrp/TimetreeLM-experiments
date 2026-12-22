@@ -13,7 +13,7 @@ Evaluates in strict float32 (amp=False):
   1. Fig_3 300 trees (100 BD, 100 BDEI, 100 BDSS), known tau = tau_true (exact mirror
      of PhyloDeep's known-rho benchmark), plus exact analytical Stadler BD check on BD.
   2. Fig_3 300 trees, uncertain clinical prior log(tau) ~ N(log(tau_true), 0.10^2)
-     (+-10% relative uncertainty integrated via 9-point Gauss-Hermite quadrature).
+     (+-10% relative uncertainty integrated via 7-point Gauss-Hermite quadrature).
   3. Empirical Zurich HIV-1 cluster (n=200, de-rounded 5 replicates), inferring unknown
      rho under clinical priors centered at tau_0 in {9.4, 8.0} yr (sd 0%, 10%, 15%, 20%).
 """
@@ -191,7 +191,7 @@ class InvertedViralEvaluator:
 
         If tau_log_sd <= 0: exact point mass at tau = tau_center.
         If tau_log_sd > 0: log(tau) ~ N(log(tau_center), tau_log_sd^2) integrated via
-        9-point Gauss-Hermite quadrature, reusing encoded shape state across all 9 tau nodes.
+        7-point Gauss-Hermite quadrature, reusing encoded shape state across all 7 tau nodes.
         """
         n_pts = free_pts.shape[0]
         shape_ll = self.eval_shape(free_pts)

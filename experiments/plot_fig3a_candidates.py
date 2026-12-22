@@ -191,8 +191,8 @@ def _draw_option1_rho_scatter(ax: plt.Axes, inv: dict, *, regime: str = "clinica
         )
     ax.plot([0.0, 1.0], [0.0, 1.0], "k--", lw=1.2, alpha=0.8, zorder=2)
 
-    # Empirical Zurich HIV-1 overlay (clinical +-10% prior around 9.4 yr vs cohort estimate 0.25)
-    z_cfg = inv["zurich_hiv1_unknown_rho"]["clinical_tau_9p4_sd10"]["models"]["BDSS"]
+    # Empirical Zurich HIV-1 overlay (external 8.0 yr +-15% HIV prior vs cohort estimate 0.25)
+    z_cfg = inv["zurich_hiv1_unknown_rho"]["clinical_tau_8p0_sd15"]["models"]["BDSS"]
     z_med = z_cfg["median"][3]
     z_lo = z_cfg["ci_025"][3]
     z_hi = z_cfg["ci_975"][3]
